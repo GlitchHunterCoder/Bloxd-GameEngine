@@ -720,7 +720,9 @@ BGE.FS = {
             });
         }
 
-        return create()("index.js");
+        let require = create()
+
+        return require("index.js");
     }
 }
 
