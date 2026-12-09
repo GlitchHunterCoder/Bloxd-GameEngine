@@ -1,14 +1,486 @@
-
 let BGE = function(){
     BGE.FS.INIT()
     return 
 }
 
 BGE.FS = {
+    "async":{
+        "index"({require}){
+            globalThis.GeneratorFunction = function*(){}.constructor
+            globalThis.Generator = function*(){}().constructor
+
+            globalThis.TS = new (class TaskScheduler {
+                tasks = {
+                    0: {
+                        data: null,
+                        next: 0, 
+                        prev: 0 
+                    }
+                }
+                cursor = 0
+                nextId = 1
+
+                #run(gen, ...params){
+                    if(typeof gen === "function"){gen = gen(...params)}
+                    if(gen.constructor !== Generator){gen = function*(A){return A}(gen)}
+                    return gen
+                }
+
+                add(gen, ...params) {
+                    gen = this.#run(gen, ...params)
+                    let id = this.nextId++
+                    let next = this.tasks[this.cursor].next
+                    this.tasks[id] = {
+                        data: gen,
+                        next: next,
+                        prev: this.cursor
+                    }
+                    this.tasks[this.cursor].next = id
+                    this.tasks[next].prev = id
+                    return id
+                }
+
+                del(id) {
+                    if (id === 0) return false
+                    let task = this.tasks[id]
+                    if (!task) return false
+                    this.tasks[task.prev].next = task.next
+                    this.tasks[task.next].prev = task.prev
+                    if (this.cursor === id) this.cursor = task.prev
+                    delete this.tasks[id]
+                    return true
+                }
+
+                tick() {
+                    while(1){
+                        let id = this.tasks[this.cursor].next
+                        this.cursor = id
+                        if (id === 0) return
+                        let task = this.tasks[id]
+                        let result = task.data.next()
+                        if (result.done) this.del(id)
+                    }
+                }
+            })
+
+            require("./promise")
+            require("./timing")
+        },
+        "promise"(){
+            globalThis.queueMicrotask=(()=>{
+                let tasks = []
+                
+                TS.add(function*(){
+                    while(1){
+                        tasks.map(e=>e())
+                        tasks = []
+                        yield
+                    }
+                }())
+
+                return (callback)=>tasks.push(callback)
+            })();
+
+            globalThis.Promise = class {
+                #state = void 0
+                #value = void 0
+                #handlers = []
+                #done = false
+
+                constructor(callback){
+                    /**
+                     * void  = Suspended
+                     * true  = fufilled
+                     * false = rejected
+                     */
+
+                    let scheduled = false;
+
+                    let schedule = () => {
+                        if (scheduled) return;
+                        scheduled = true;
+
+                        TS.add(() => {
+                            scheduled = false;
+                            runHandler();
+                        });
+                    };
+
+                    let runHandler =()=> {
+                        let handlers = this.#handlers.splice(0);
+
+                        handlers.map(h=>{
+                            let onRes = typeof h.onRes === "function"
+                                ? h.onRes
+                                : v => v;
+
+                            let onRej = typeof h.onRej === "function"
+                                ? h.onRej
+                                : e => { throw e };
+
+                            try {
+                                let result = this.#state
+                                    ? onRes(this.#value)
+                                    : onRej(this.#value);
+
+                                h.res(result);
+                            } catch (e) {
+                                h.rej(e);
+                            }
+                        })
+                    }
+
+                    let settle = (state, value) => {
+                        if (this.#state !== void 0) return;
+
+                        this.#state = state;
+                        this.#value = value;
+                        schedule();
+                    };
+
+                    let resolveValue = value => {
+                        if (value === this) {return settle(false, new TypeError("Promise cannot resolve itself"));}
+                        if (value instanceof Promise) {return void value.then(resolveValue, reason => settle(false, reason))}
+
+                        settle(true, value);
+                    };
+
+                    let resolve = value => {
+                        if (this.#done) return;
+                        this.#done = true;
+                        resolveValue(value);
+                    };
+
+                    let reject = reason => {
+                        if (this.#done) return;
+                        this.#done = true;
+                        settle(false, reason);
+                    };
+
+                    try { callback(resolve, reject) }
+                    catch (e) { reject(e) }
+
+                    this.then=(onRes=(v=>v), onRej=(e=>{throw e}))=>{
+                        return new Promise((res, rej)=>{ 
+                            this.#handlers.push({
+                                res, rej,
+                                onRes, onRej
+                            })
+                            if(this.#state !== void 0){ schedule() }
+                        })
+                    }
+                }
+                catch(onRej){
+                    return this.then(void 0, onRej)
+                }
+                finally(onFin) {
+                    return this.then(
+                        value => Promise.resolve(onFin?.()).then(() => value),
+                        reason => Promise.resolve(onFin?.()).then(() => {throw reason})
+                    );
+                }
+
+                static resolve(v){ return v instanceof Promise ? v : new Promise((r, _) => r(v)) }
+                static reject(v) { return new Promise((_, r) => r(v)) }
+                static all(promises){
+                    return new Promise((res, rej)=>{
+                        let results = []
+                        let pending = promises.length
+                        if (!pending) { return res(results) }
+                        promises.map((p,i)=>{
+                            Promise.resolve(p).then(v=>{ results[i] = v; if(--pending === 0){ res(results) } }, rej)
+                        })
+                    })
+                }
+                static any(promises){
+                    return new Promise((res, rej)=>{
+                        let results = []
+                        let pending = promises.length
+                        if (!pending) { return rej(new AggregateError(results)) }
+                        promises.map((p,i)=>{
+                            Promise.resolve(p).then(res, v=>{ results[i] = v; if(--pending === 0){ rej(new AggregateError(results)) } })
+                        })
+                    })
+                }
+                static allKeyed(obj){
+                    return new Promise((res, rej)=>{
+                        let results = {}
+                        let keys = Object.keys(obj)
+                        let pending = keys.length
+                        if (!pending) { return res(results) }
+                        keys.map((key)=>{
+                            Promise.resolve(obj[key]).then(v=>{ results[key] = v; if(--pending === 0){ res(results) } }, rej)
+                        })
+                    })
+                }
+                static race(promises){
+                    return new Promise((res, rej)=>{
+                        promises.map(p=>Promise.resolve(p).then(res, rej))
+                    })
+                }
+                static withResolvers(){
+                    let resolve, reject;
+                    const promise = new Promise((res, rej) => {
+                        resolve = res;
+                        reject = rej;
+                    });
+                    return {resolve, reject, promise}
+                }
+
+                *[Symbol.iterator]() {
+                    while (this.#state === void 0) yield
+                    if (this.#state){return this.#value}
+                    else{throw this.#value}
+                }
+            }
+
+            globalThis.Async = function(genFn){
+                let fn = (...args)=>new Promise((res,rej)=>{
+                    TS.add(function*(){
+                        try{
+                            res(yield* genFn(...args))
+                        }catch(e){
+                            rej(e)
+                        }
+                    }())
+                })
+                Reflect.ownKeys(genFn).map(e=>Object.defineProperty(fn,e,{
+                    value:genFn[e]
+                }))
+                fn.__proto__ = genFn.__proto__
+                return fn
+            }
+        },
+        "timing"(){
+            globalThis.sleep = function (ms) {
+                return (function* () {
+                    const start = Date.now()
+                    while (Date.now() - start < ms) yield
+                })()
+            }
+
+            globalThis.setTimeout = function (fn, delay, ...params) {
+                return TS.add((function* () {
+                    yield* sleep(delay)
+                    fn(...params)
+                })())
+            }
+
+            globalThis.setInterval = function (fn, delay, ...params) {
+                return TS.add((function* () {
+                    while (true) {
+                        yield* sleep(delay)
+                        fn(...params)
+                    }
+                })())
+            }
+
+            globalThis.clearTimeout = function (id) { TS.del(id) }
+
+            globalThis.clearInterval = function (id) { TS.del(id) }
+        }
+    },
     "override":{
         "index"({require}){
+            // require("./globalthis")
             require("./class"),
             require("./safe_proxy")
+        },
+        "globalthis"(){
+            (({Infinity, NaN, undefined, isFinite, isNaN, parseFloat, parseInt, decodeURI, decodeURIComponent, encodeURI, encodeURIComponent, Array, BigInt, Boolean, EvalError, Map, Number, Object, Proxy, RangeError, ReferenceError, Set, String, SyntaxError, TypeError, URIError, WeakMap, WeakSet, Iterator, AggregateError, JSON, Reflect, escape, unescape, Date, Error, RegExp, Symbol, Math, globalThis, Function, module, exports, require, api, console, myId, playerId, thisPos})=>{
+                let clone = function (root) {
+                    const seen = new WeakMap();
+                
+                    function copy(obj) {
+                        if (obj === null || !["object", "function"].includes(typeof obj)) {
+                            return obj;
+                        }
+                
+                        if (seen.has(obj)) return seen.get(obj);
+                
+                        const type = typeof obj;
+                        const array = Array.isArray(obj);
+                
+                        let out;
+                
+                        if (type === "function") {
+                            out = function(...args) {
+                                if (new.target) {
+                                    const result = Reflect.construct(
+                                        obj,
+                                        args,
+                                        new.target === out ? obj : new.target
+                                    );
+                                
+                                    if (
+                                        new.target === out &&
+                                        result !== null &&
+                                        (typeof result === "object" || typeof result === "function")
+                                    ) {
+                                        Object.setPrototypeOf(result, out.prototype);
+                                    }
+                                
+                                    return result;
+                                }
+                
+                                return Reflect.apply(obj, this, args);
+                            };
+                        } else {
+                            out = array ? [] : {};
+                        }
+                
+                        seen.set(obj, out);
+                
+                        for (const key of Reflect.ownKeys(obj)) {
+                            const desc = Reflect.getOwnPropertyDescriptor(obj, key);
+                
+                            if ("value" in desc) {
+                                desc.value = copy(desc.value);
+                            }
+                
+                            if (desc.get || desc.set) {
+                                const getter = desc.get;
+                                const setter = desc.set;
+                
+                                const isWrapped = fn =>
+                                    fn && !Function.prototype.toString.call(fn)
+                                        .includes("[native code]");
+                
+                                if (isWrapped(getter) && "originalValue" in getter) {
+                                    desc.value = copy(getter.originalValue);
+                                    delete desc.get;
+                                    delete desc.set;
+                                    desc.writable = true;
+                                } else {
+                                    if (getter) desc.get = copy(getter);
+                                    if (setter) desc.set = copy(setter);
+                                }
+                            }
+                
+                            desc.configurable = true;
+                            if ("writable" in desc) desc.writable = true;
+                
+                            const current = Reflect.getOwnPropertyDescriptor(out, key);
+                
+                            if (current && !current.configurable) {
+                                if ("value" in desc && current.writable) {
+                                    Reflect.defineProperty(out, key, {
+                                        value: desc.value,
+                                        writable: true
+                                    });
+                                }
+                                continue;
+                            }
+                
+                            Reflect.defineProperty(out, key, desc);
+                        }
+                
+                        Object.setPrototypeOf(
+                            out,
+                            copy(Object.getPrototypeOf(obj))
+                        );
+                
+                        if (type === "function" && obj.prototype) {
+                            const originalProto = obj.prototype;
+                            const clonedProto = copy(originalProto);
+                
+                            const current = Reflect.getOwnPropertyDescriptor(out, "prototype");
+                
+                            if (current && current.writable) {
+                                Reflect.defineProperty(out, "prototype", {
+                                    value: clonedProto
+                                });
+                            }
+                
+                            if (
+                                clonedProto &&
+                                (typeof clonedProto === "object" ||
+                                typeof clonedProto === "function")
+                            ) {
+                                Reflect.defineProperty(clonedProto, "constructor", {
+                                    value: out,
+                                    writable: true,
+                                    enumerable: false,
+                                    configurable: true
+                                });
+                            }
+                        }
+                
+                        return out;
+                    }
+                
+                    return copy(root);
+                }
+
+                let GLOBAL = clone(globalThis)
+                
+                if(typeof WITH=="undefined"){
+                    let CURR=()=>Object.getPrototypeOf(globalThis)
+                    
+                    let INJECTED = ["console","Date","api","myId","playerId","thisPos"]
+                    
+                    Reflect.ownKeys(globalThis).map(key=>{
+                        if(key==="WITH"){return}
+                        if(INJECTED.includes(key)){
+                            try{
+                                let getT = 0
+                                let setT = 0
+                                Object.defineProperty(globalThis,key,{
+                                    get(){return (getT===(getT=Date.now()))?CURR()[key]:globalThis[key]},
+                                    set(v){(setT===(setT=Date.now()))?CURR()[key]=v:void 0;return true},
+                                    configurable:false,
+                                    enumerable:false
+                                })
+                            }catch{}
+                        }else{
+                            delete globalThis[key]
+                        }
+                    })
+                
+                    Object.setPrototypeOf(globalThis,GLOBAL)
+
+                    GLOBAL.globalThis = GLOBAL;
+
+                    WITH=(scope=GLOBAL)=>{
+                        
+                        let prev = Object.getPrototypeOf(globalThis);
+
+                        let resolve = key => key in scope && !scope[Symbol.unscopables]?.[key];
+                        let active = true
+                        
+                        let SCOPE = new Proxy(scope,{
+                            has(...args){
+                                if(!active){return false}
+                                active = false
+                                let [_, key] = args
+                                try{return resolve(key) || key in GLOBAL}
+                                finally{active = true}
+                            },
+                            get(...args){
+                                if(!active){return void 0}
+                                active = false
+                                let [_, key] = args
+                                try{return resolve(key) ? scope[key] : GLOBAL[key]}
+                                finally{active = true}
+                            },
+                            set(...args){
+                                if(!active){return false}
+                                active = false
+                                let [_, key, value] = args
+                                try{return resolve(key) ? scope[key] = value : GLOBAL[key] = value}
+                                finally{active = true}
+                            }
+                        })
+
+                        Object.setPrototypeOf(globalThis, SCOPE)
+                        return prev
+                    }
+
+                    console.log("DONE")
+                }
+
+                WITH(GLOBAL)
+            })(globalThis)
         },
         "class"(){
             globalThis.Class = (()=>{
@@ -248,9 +720,7 @@ BGE.FS = {
             });
         }
 
-        let require = create()
-      
-        return require("index.js");
+        return create()("index.js");
     }
 }
 
