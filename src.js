@@ -616,8 +616,10 @@ BGE.FS = {
             let timers = {__proto__:null}
             let groupDepth = 0
 
+            let log = console.log
+
             let label = (name, ...args) => {
-                console.log(" ".repeat(4).repeat(groupDepth) + `[${name}]`, ...args)
+                log(" ".repeat(4).repeat(groupDepth) + `[${name}]`, ...args)
             }
 
             let level = (name) => (...args) => {
