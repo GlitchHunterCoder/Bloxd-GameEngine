@@ -422,7 +422,7 @@ BGE.FS = {
                 if(typeof WITH=="undefined"){
                     let CURR=()=>Object.getPrototypeOf(globalThis)
                     
-                    let INJECTED = ["console","Date","api","myId","playerId","thisPos"]
+                    let INJECTED = ["console","Date","api"/*,"myId","playerId","thisPos"*/]
                     
                     Reflect.ownKeys(globalThis).map(key=>{
                         if(key==="WITH"){return}
