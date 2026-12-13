@@ -9,6 +9,12 @@ let BGE = function(){
 }
 
 BGE.FS = {
+    "index.js"({require}){
+        require("override/index")
+        require("polyfill/index")
+        require("async/index")
+        require("runtime/index")
+    },
     "async":{
         "index"({require}){
             globalThis.GeneratorFunction = function*(){}.constructor
@@ -285,11 +291,25 @@ BGE.FS = {
             globalThis.clearInterval = function (id) { TS.del(id) }
         }
     },
-    "override":{
+    "override":{ // needs to be executed IMMEDIATELY
         "index"({require}){
+            require("./compile")
             require("./globalthis")
-            require("./class"),
-            require("./safeproxy")
+        },
+        "compile"(){
+            Reflect.ownKeys(globalThis)
+                .filter(e=>String(e).match(/^_(?!_ses)/))
+                .map(e=>{
+                    let og = globalThis[e]
+
+                    if(typeof og === "function"){
+                        globalThis[e] = function(...args){
+                            let out = og(...args)
+                            console.log("[INTERCEPT]", e, args, out);
+                            return out
+                        }
+                    }
+                })
         },
         "globalthis"(){
             (({Infinity, NaN, undefined, isFinite, isNaN, parseFloat, parseInt, decodeURI, decodeURIComponent, encodeURI, encodeURIComponent, Array, BigInt, Boolean, EvalError, Map, Number, Object, Proxy, RangeError, ReferenceError, Set, String, SyntaxError, TypeError, URIError, WeakMap, WeakSet, Iterator, AggregateError, JSON, Reflect, escape, unescape, Date, Error, RegExp, Symbol, Math, globalThis, Function, module, exports, require, api, console, myId, playerId, thisPos})=>{
@@ -447,15 +467,13 @@ BGE.FS = {
                     GLOBAL.globalThis = GLOBAL;
 
                     WITH=(scope=GLOBAL)=>{
-                        
                         let prev = Object.getPrototypeOf(globalThis);
 
                         let resolve = key => key in scope && !scope[Symbol.unscopables]?.[key];
                         let active = true
-                        
                         let SCOPE = new Proxy(scope,{
                             has(...args){
-                                if(!active){return false}
+                                if(!active){return true}
                                 active = false
                                 let [_, key] = args
                                 try{return resolve(key) || key in GLOBAL}
@@ -469,10 +487,11 @@ BGE.FS = {
                                 finally{active = true}
                             },
                             set(...args){
-                                if(!active){return false}
+                                if(!active){return true}
                                 active = false
                                 let [_, key, value] = args
-                                try{return resolve(key) ? scope[key] = value : GLOBAL[key] = value}
+                                try{resolve(key) ? scope[key] = value : GLOBAL[key] = value; return true}
+                                catch{return false}
                                 finally{active = true}
                             }
                         })
@@ -486,6 +505,15 @@ BGE.FS = {
 
                 WITH(GLOBAL)
             })(globalThis)
+        }
+    },
+    "polyfill":{
+        "index"({require}){
+            require("./class"),
+            require("./safeproxy")
+            require("./console")
+            require("./date")
+            require("./function")
         },
         "class"(){
             globalThis.Class = (()=>{
@@ -586,13 +614,6 @@ BGE.FS = {
                 
                 return P
             }
-        }
-    },
-    "polyfill":{
-        "index"({require}){
-            require("./console")
-            require("./date")
-            require("./function")
         },
         "helper"({exports}){
             exports.def = function(obj, desc){
@@ -734,12 +755,6 @@ BGE.FS = {
                 }
             }
         }
-    },
-    "index.js"({require}){
-        require("override/index")
-        require("polyfill/index")
-        require("async/index")
-        require("runtime/index")
     },
     INIT(files = BGE.FS){
         let cache = new Map();
