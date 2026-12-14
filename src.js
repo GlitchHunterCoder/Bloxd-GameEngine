@@ -466,39 +466,45 @@ BGE.FS = {
 
                     GLOBAL.globalThis = GLOBAL;
 
-                    WITH=(scope=GLOBAL)=>{
-                        let prev = Object.getPrototypeOf(globalThis);
-
-                        let resolve = key => key in scope && !scope[Symbol.unscopables]?.[key];
-                        let active = true
-                        let SCOPE = new Proxy(scope,{
-                            has(...args){
-                                if(!active){return true}
-                                active = false
-                                let [_, key] = args
-                                try{return resolve(key) || key in GLOBAL}
-                                finally{active = true}
+                    WITH = (scope = GLOBAL) => {
+                        let prev = Object.getPrototypeOf(globalThis)
+                    
+                        let SCOPE;
+                    
+                        let run = fn => {
+                            Object.setPrototypeOf(globalThis, prev)
+                            try{return fn()}
+                            finally{Object.setPrototypeOf(globalThis, SCOPE)}
+                        };
+                    
+                        const resolve = key => key in scope && !scope[Symbol.unscopables]?.[key]
+                    
+                        SCOPE = new Proxy(scope, {
+                            has(target, key) {
+                                return run(() => resolve(key) || key in GLOBAL)
                             },
-                            get(...args){
-                                if(!active){return void 0}
-                                active = false
-                                let [_, key] = args
-                                try{return resolve(key) ? scope[key] : GLOBAL[key]}
-                                finally{active = true}
+                    
+                            get(target, key, receiver) {
+                                return run(() =>
+                                    resolve(key)
+                                        ? Reflect.get(target, key, receiver)
+                                        : GLOBAL[key]
+                                );
                             },
-                            set(...args){
-                                if(!active){return true}
-                                active = false
-                                let [_, key, value] = args
-                                try{resolve(key) ? scope[key] = value : GLOBAL[key] = value; return true}
-                                catch{return false}
-                                finally{active = true}
+                    
+                            set(target, key, value, receiver) {
+                                return run(() =>
+                                    resolve(key)
+                                        ? Reflect.set(target, key, value, receiver)
+                                        : Reflect.set(GLOBAL, key, value)
+                                );
                             }
-                        })
-
-                        Object.setPrototypeOf(globalThis, SCOPE)
-                        return prev
-                    }
+                        });
+                    
+                        Object.setPrototypeOf(globalThis, SCOPE);
+                    
+                        return prev;
+                    };
 
                     console.log("DONE")
                 }
