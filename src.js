@@ -314,7 +314,7 @@ BGE.FS = {
         "globalthis"(){
             (({Infinity, NaN, undefined, isFinite, isNaN, parseFloat, parseInt, decodeURI, decodeURIComponent, encodeURI, encodeURIComponent, Array, BigInt, Boolean, EvalError, Map, Number, Object, Proxy, RangeError, ReferenceError, Set, String, SyntaxError, TypeError, URIError, WeakMap, WeakSet, Iterator, AggregateError, JSON, Reflect, escape, unescape, Date, Error, RegExp, Symbol, Math, globalThis, Function, module, exports, require, api, console, myId, playerId, thisPos})=>{
                 let clone = function (root) {
-                    const seen = new WeakMap();
+                    let seen = new WeakMap();
                 
                     function copy(obj) {
                         if (obj === null || !["object", "function"].includes(typeof obj)) {
@@ -323,15 +323,15 @@ BGE.FS = {
                 
                         if (seen.has(obj)) return seen.get(obj);
                 
-                        const type = typeof obj;
-                        const array = Array.isArray(obj);
+                        let type = typeof obj;
+                        let array = Array.isArray(obj);
                 
                         let out;
                 
                         if (type === "function") {
                             out = function(...args) {
                                 if (new.target) {
-                                    const result = Reflect.construct(
+                                    let result = Reflect.construct(
                                         obj,
                                         args,
                                         new.target === out ? obj : new.target
@@ -356,18 +356,18 @@ BGE.FS = {
                 
                         seen.set(obj, out);
                 
-                        for (const key of Reflect.ownKeys(obj)) {
-                            const desc = Reflect.getOwnPropertyDescriptor(obj, key);
+                        for (let key of Reflect.ownKeys(obj)) {
+                            let desc = Reflect.getOwnPropertyDescriptor(obj, key);
                 
                             if ("value" in desc) {
                                 desc.value = copy(desc.value);
                             }
                 
                             if (desc.get || desc.set) {
-                                const getter = desc.get;
-                                const setter = desc.set;
+                                let getter = desc.get;
+                                let setter = desc.set;
                 
-                                const isWrapped = fn =>
+                                let isWrapped = fn =>
                                     fn && !Function.prototype.toString.call(fn)
                                         .includes("[native code]");
                 
@@ -385,7 +385,7 @@ BGE.FS = {
                             desc.configurable = true;
                             if ("writable" in desc) desc.writable = true;
                 
-                            const current = Reflect.getOwnPropertyDescriptor(out, key);
+                            let current = Reflect.getOwnPropertyDescriptor(out, key);
                 
                             if (current && !current.configurable) {
                                 if ("value" in desc && current.writable) {
@@ -406,10 +406,10 @@ BGE.FS = {
                         );
                 
                         if (type === "function" && obj.prototype) {
-                            const originalProto = obj.prototype;
-                            const clonedProto = copy(originalProto);
+                            let originalProto = obj.prototype;
+                            let clonedProto = copy(originalProto);
                 
-                            const current = Reflect.getOwnPropertyDescriptor(out, "prototype");
+                            let current = Reflect.getOwnPropertyDescriptor(out, "prototype");
                 
                             if (current && current.writable) {
                                 Reflect.defineProperty(out, "prototype", {
@@ -436,23 +436,94 @@ BGE.FS = {
                 
                     return copy(root);
                 }
-
+            
                 let GLOBAL = clone(globalThis)
                 
                 if(typeof WITH=="undefined"){
                     let CURR=()=>Object.getPrototypeOf(globalThis)
                     
-                    let INJECTED = ["console","Date","api"/*,"myId","playerId","thisPos"*/]
+                    let INJECTED = ["console", "Date","api"]
+            
+                    let stack = [GLOBAL];
+            
+                    let resolve = key => {
+                        for (let i = stack.length - 1; i >= 0; i--) {
+                            let scope = stack[i];
+            
+                            if (
+                                key in scope &&
+                                !scope[Symbol.unscopables]?.[key]
+                            ) {
+                                return i;
+                            }
+                        }
+            
+                        return -1;
+                    };
+            
+                    let run = fn => {
+                        let restore = Object.getPrototypeOf(globalThis);
+            
+                        Object.setPrototypeOf(globalThis, GLOBAL);
+            
+                        try {
+                            return fn();
+                        } finally {
+                            Object.setPrototypeOf(globalThis, restore);
+                        }
+                    };
+            
+                    let SCOPE = new Proxy(Object.create(null), {
+                        has(target, key) {
+                            return run(() => resolve(key) !== -1);
+                        },
+            
+                        get(target, key) {
+                            return run(() => {
+                                let index = resolve(key);
+            
+                                if (index === -1) {
+                                    return undefined;
+                                }
+            
+                                let owner = stack[index];
+            
+                                return Reflect.get(owner, key, owner);
+                            });
+                        },
+            
+                        set(target, key, value) {
+                            return run(() => {
+                                let index = resolve(key);
+            
+                                let owner = stack[index === -1 ? 0 : index];
+            
+                                return Reflect.set(owner, key, value, owner);
+                            });
+                        },
+            
+                        deleteProperty(target, key) {
+                            return run(() => {
+                                let index = resolve(key);
+            
+                                if (index === -1) {
+                                    return true;
+                                }
+            
+                                return Reflect.deleteProperty(stack[index], key);
+                            });
+                        }
+                    });
                     
                     Reflect.ownKeys(globalThis).map(key=>{
-                        if(key==="WITH"){return}
-                        if(INJECTED.includes(key)){
+                        if (INJECTED.includes(key)) {
                             try{
+                                let store = globalThis[key]
                                 let getT = 0
                                 let setT = 0
                                 Object.defineProperty(globalThis,key,{
-                                    get(){return (getT===(getT=Date.now()))?CURR()[key]:globalThis[key]},
-                                    set(v){(setT===(setT=Date.now()))?CURR()[key]=v:void 0;return true},
+                                    get(){return (getT===(getT=Date.now()))?CURR()[key]:store},
+                                    set(v){(setT===(setT=Date.now()))?CURR()[key]=v:store=v;return true},
                                     configurable:false,
                                     enumerable:false
                                 })
@@ -463,54 +534,28 @@ BGE.FS = {
                     })
                 
                     Object.setPrototypeOf(globalThis,GLOBAL)
-
+            
                     GLOBAL.globalThis = GLOBAL;
-
-                    WITH = (scope = GLOBAL) => {
-                        let prev = Object.getPrototypeOf(globalThis)
-                    
-                        let SCOPE;
-                    
-                        let run = fn => {
-                            Object.setPrototypeOf(globalThis, prev)
-                            try{return fn()}
-                            finally{Object.setPrototypeOf(globalThis, SCOPE)}
-                        };
-                    
-                        const resolve = key => key in scope && !scope[Symbol.unscopables]?.[key]
-                    
-                        SCOPE = new Proxy(scope, {
-                            has(target, key) {
-                                return run(() => resolve(key) || key in GLOBAL)
-                            },
-                    
-                            get(target, key, receiver) {
-                                return run(() =>
-                                    resolve(key)
-                                        ? Reflect.get(target, key, receiver)
-                                        : GLOBAL[key]
-                                );
-                            },
-                    
-                            set(target, key, value, receiver) {
-                                return run(() =>
-                                    resolve(key)
-                                        ? Reflect.set(target, key, value, receiver)
-                                        : Reflect.set(GLOBAL, key, value)
-                                );
-                            }
-                        });
-                    
-                        Object.setPrototypeOf(globalThis, SCOPE);
-                    
-                        return prev;
+            
+                    GLOBAL.WITH = (scope = {}, fn=()=>{}) => {
+                        let bindingObject = Object(scope);
+                        let restore = Object.getPrototypeOf(globalThis);
+            
+                        stack.push(bindingObject);
+            
+                        try {
+                            Object.setPrototypeOf(globalThis, SCOPE);
+            
+                            return Reflect.apply(fn, undefined, []);
+                        } finally {
+                            stack.pop();
+                            Object.setPrototypeOf(globalThis, restore);
+                        }
                     };
-
+            
                     console.log("DONE")
                 }
-
-                WITH(GLOBAL)
-            })(globalThis)
+            })(globalThis);
         }
     },
     "polyfill":{
