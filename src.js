@@ -1,11 +1,18 @@
-// Compile fns
 /* @__NO_SIDE_EFFECTS__ */
 function Pure(fn) {
     return fn()
 }
 
-let BGE = function(){
-    BGE.FS()
+let BGE = function(opts){
+    BGE.opts = opts
+
+    let require = BGE.FS()
+
+    require("BGE/setup/index");
+
+    require("index")
+
+    console.log("DONE")
 }
 
 BGE.FS=()=>{
@@ -145,15 +152,49 @@ BGE.FS=()=>{
 
     let require = create()
 
-    return require("index.js");
+    return require
 }
 
 BGE.FS._files = {
-    "index.js"({require}){
+    "index"({require}){
         require("override/index")
         require("polyfill/index")
         require("async/index")
-        require("runtime/index")
+    },
+    "BGE":{
+        "setup":{
+            "index"({require}){
+                require("./settings")
+            },
+            "settings"({require}){
+                let opts = BGE.opts
+                let settings = {}
+
+                ;([
+                    {
+                        engine: {
+                            name: settings.engine.name = Object.isFrozen(Object)?"SES":"QuickJS",
+                            scope: settings.engine.scope,
+                        } = {},
+                        debug: {
+                            enabled: settings.debug.enabled = false,
+                            verbose: settings.debug.verbose = false
+                        } = {}
+                    } = {}
+                ] = [
+                    {
+                        compile: settings.compile = [],
+                        engine: settings.engine = {},
+                        debug: settings.debug = {}
+                    } = {}
+                ] = [opts]);
+
+                BGE.settings = settings
+            }
+        },
+        "index"({require}){
+            
+        }
     },
     "async":{
         "index"({require}){
@@ -431,7 +472,7 @@ BGE.FS._files = {
             globalThis.clearInterval = function (id) { TS.del(id) }
         }
     },
-    "override":{ // needs to be executed IMMEDIATELY
+    "override":{
         "index"({require}){
             require("./compile")
             require("./globalthis")
@@ -439,7 +480,7 @@ BGE.FS._files = {
         "compile"(){
             globalThis.ESBUILD=()=>{
                 Reflect.ownKeys(ESBUILD)
-                    .filter(e=>e.match("__"))
+                    .filter(e=>String(e).match("__"))
                     .map(e=>globalThis[e] = ESBUILD[e])
             }
 
@@ -481,7 +522,6 @@ BGE.FS._files = {
             }
             ESBUILD.__spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b))
 
-            // Update the "name" property on the function or class for "--keep-names"
             ESBUILD.__name = (target, value) => __defProp(target, 'name', { value, configurable: true })
 
             ESBUILD.__require =
@@ -761,7 +801,7 @@ BGE.FS._files = {
                     it
             }
 
-            // This helps for lowering for-await loops
+
             ESBUILD.__forAwait = (obj, it, method) =>
                 (it = obj[__knownSymbol('asyncIterator')])
                     ? it.call(obj)
@@ -779,22 +819,24 @@ BGE.FS._files = {
                         method('return'),
                         it)
 
-            ESBUILD.__toBinaryNode = Uint8Array.fromBase64 || (base64 => new Uint8Array(Buffer.from(base64, 'base64')))
-            ESBUILD.__toBinary = Uint8Array.fromBase64 || /* @__PURE__ */ (() => {
-                var table = new Uint8Array(128)
-                for (var i = 0; i < 64; i++) table[i < 26 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i
-                return base64 => {
-                    var n = base64.length, bytes = new Uint8Array((n - (base64[n - 1] == '=') - (base64[n - 2] == '=')) * 3 / 4 | 0)
-                    for (var i = 0, j = 0; i < n;) {
-                        var c0 = table[base64.charCodeAt(i++)], c1 = table[base64.charCodeAt(i++)]
-                        var c2 = table[base64.charCodeAt(i++)], c3 = table[base64.charCodeAt(i++)]
-                        bytes[j++] = (c0 << 2) | (c1 >> 4)
-                        bytes[j++] = (c1 << 4) | (c2 >> 2)
-                        bytes[j++] = (c2 << 6) | c3
+            if(BGE.settings.engine.name !== "SES"){
+                ESBUILD.__toBinaryNode = Uint8Array.fromBase64 || (base64 => new Uint8Array(Buffer.from(base64, 'base64')))
+                ESBUILD.__toBinary = Uint8Array.fromBase64 || /* @__PURE__ */ (() => {
+                    var table = new Uint8Array(128)
+                    for (var i = 0; i < 64; i++) table[i < 26 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i
+                    return base64 => {
+                        var n = base64.length, bytes = new Uint8Array((n - (base64[n - 1] == '=') - (base64[n - 2] == '=')) * 3 / 4 | 0)
+                        for (var i = 0, j = 0; i < n;) {
+                            var c0 = table[base64.charCodeAt(i++)], c1 = table[base64.charCodeAt(i++)]
+                            var c2 = table[base64.charCodeAt(i++)], c3 = table[base64.charCodeAt(i++)]
+                            bytes[j++] = (c0 << 2) | (c1 >> 4)
+                            bytes[j++] = (c1 << 4) | (c2 >> 2)
+                            bytes[j++] = (c2 << 6) | c3
+                        }
+                        return bytes
                     }
-                    return bytes
-                }
-            })()
+                })()
+            }
 
             ESBUILD.__using = (stack, value, async) => {
                 if (value != null) {
@@ -831,7 +873,14 @@ BGE.FS._files = {
                 return next()
             }
 
-            ESBUILD()
+            globalThis.SES=()=>{
+                Reflect.ownKeys(globalThis)
+                    .filter(e=>String(e).match("__ses_"))
+                    .map(e=>SES[e] = globalThis[e])
+            }
+
+            if(BGE.settings.compile.includes("ESBUILD"))ESBUILD()
+            if(BGE.settings.compile.includes("SES"))SES()
         },
         "globalthis"(){
             (({Infinity, NaN, undefined, isFinite, isNaN, parseFloat, parseInt, decodeURI, decodeURIComponent, encodeURI, encodeURIComponent, Array, BigInt, Boolean, EvalError, Map, Number, Object, Proxy, RangeError, ReferenceError, Set, String, SyntaxError, TypeError, URIError, WeakMap, WeakSet, Iterator, AggregateError, JSON, Reflect, escape, unescape, Date, Error, RegExp, Symbol, Math, globalThis, Function, module, exports, require, api, console, myId, playerId, thisPos})=>{
@@ -1083,8 +1132,6 @@ BGE.FS._files = {
                         stack.pop();
                         Object.setPrototypeOf(globalThis, restore);
                     }
-            
-                    console.log("DONE")
                 }
             })(globalThis);
         }
@@ -1119,7 +1166,6 @@ BGE.FS._files = {
                     return value
                 }
 
-                //Bootstrapping 
                 return C({
                     value:C,
                     props:{
@@ -1319,23 +1365,6 @@ BGE.FS._files = {
                     } catch {return false}
                 }
             })
-        }
-    },
-    "runtime":{
-        "index"({require}){
-            require("./detect")
-        },
-        "detect"(){
-            globalThis.ENGINE = {
-                get name(){
-                    return Object.isFrozen(Object) ? "V8" : "QuickJS"
-                },
-                get scope(){
-                    let scope = "WorldCode"
-                    Pure(() => scope = "CodeBlock")
-                    return scope
-                }
-            }
         }
     }
 }
