@@ -331,7 +331,6 @@ BGE.FS._files = {
                     };
 
                     let resolveValue = value => {
-                        if (value === this) {return settle(false, new TypeError("Promise cannot resolve itself"));}
                         if (value instanceof Promise) {return void value.then(resolveValue, reason => settle(false, reason))}
 
                         settle(true, value);
