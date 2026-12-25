@@ -955,11 +955,25 @@ BGE.files = {
                 yield* require(`./${BGE.settings.engine.name}`)
             },
             *"esbuild"(){yield;
+                let ran = false
                 globalThis.ESBUILD=Object.assign(
                     ()=>{
+                        if(ran){return}
+                        ran = true
                         Reflect.ownKeys(ESBUILD)
                             .filter(e=>String(e).match("__"))
-                            .map(e=>globalThis[e] = ESBUILD[e])
+                            .map(e=>{
+                                let orig = ESBUILD[e]
+                                
+                                Object.defineProperty(ESBUILD, e, {
+                                    get:()=>orig,
+                                    set:(v)=>globalThis[e]=v,
+                                    enumerable:true,
+                                    configurable:true,
+                                })
+                                
+                                globalThis[e] = orig
+                            })
                     },
                     {
                         __create: Object.create,
@@ -982,25 +996,25 @@ BGE.files = {
                         __pow: Math.pow,
 
                         __defNormalProp: (obj, key, value) => key in obj
-                            ? __defProp(obj, key, {enumerable: true, configurable: true, writable: true, value})
+                            ? ESBUILD.__defProp(obj, key, {enumerable: true, configurable: true, writable: true, value})
                             : obj[key] = value,
 
                         __spreadValues: (a, b) => {
                             for (var prop in b ||= {})
-                                if (__hasOwnProp.call(b, prop))
-                                    __defNormalProp(a, prop, b[prop])
-                            if (__getOwnPropSymbols)
+                                if (ESBUILD.__hasOwnProp.call(b, prop))
+                                    ESBUILD.__defNormalProp(a, prop, b[prop])
+                            if (ESBUILD.__getOwnPropSymbols)
 
-                                for (var prop of __getOwnPropSymbols(b)) {
+                                for (var prop of ESBUILD.__getOwnPropSymbols(b)) {
 
-                                    if (__propIsEnum.call(b, prop))
-                                        __defNormalProp(a, prop, b[prop])
+                                    if (ESBUILD.__propIsEnum.call(b, prop))
+                                        ESBUILD.__defNormalProp(a, prop, b[prop])
                                 }
                             return a
                         },
-                        __spreadProps: (a, b) => __defProps(a, __getOwnPropDescs(b)),
+                        __spreadProps: (a, b) => ESBUILD.__defProps(a, ESBUILD.__getOwnPropDescs(b)),
 
-                        __name: (target, value) => __defProp(target, 'name', { value, configurable: true }),
+                        __name: (target, value) => ESBUILD.__defProp(target, 'name', { value, configurable: true }),
 
                         __require:
                             /* @__PURE__ */ (x =>
@@ -1023,13 +1037,13 @@ BGE.files = {
                         __objRest: (source, exclude) => {
                             var target = {}
                             for (var prop in source)
-                                if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+                                if (ESBUILD.__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
                                     target[prop] = source[prop]
-                            if (source != null && __getOwnPropSymbols)
+                            if (source != null && ESBUILD.__getOwnPropSymbols)
 
-                                for (var prop of __getOwnPropSymbols(source)) {
+                                for (var prop of ESBUILD.__getOwnPropSymbols(source)) {
 
-                                    if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+                                    if (exclude.indexOf(prop) < 0 && ESBUILD.__propIsEnum.call(source, prop))
                                         target[prop] = source[prop]
                                 }
                             return target
@@ -1038,7 +1052,7 @@ BGE.files = {
                         __esm: (fn, res, err) => function __init() {
                             if (err) throw err[0]
                             try {
-                                return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res
+                                return fn && (res = (0, fn[ESBUILD.__getOwnPropNames(fn)[0]])(fn = 0)), res
                             } catch (e) {
                                 throw err = [e], e
                             }
@@ -1054,7 +1068,7 @@ BGE.files = {
 
                         __commonJS: (cb, mod) => function __require() {
                             try {
-                                return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports
+                                return mod || (0, cb[ESBUILD.__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports
                             } catch (e) {
                                 throw mod = 0, e
                             }
@@ -1069,112 +1083,112 @@ BGE.files = {
 
                         __export: (target, all) => {
                             for (var name in all)
-                                __defProp(target, name, { get: all[name], enumerable: true })
+                                ESBUILD.__defProp(target, name, { get: all[name], enumerable: true })
                         },
 
                         __copyProps: (to, from, except, desc) => {
                             if (from && typeof from === 'object' || typeof from === 'function')
 
-                                for (let key of __getOwnPropNames(from))
-                                    if (!__hasOwnProp.call(to, key) && key !== except)
-                                        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable })
+                                for (let key of ESBUILD.__getOwnPropNames(from))
+                                    if (!ESBUILD.__hasOwnProp.call(to, key) && key !== except)
+                                        ESBUILD.__defProp(to, key, { get: () => from[key], enumerable: !(desc = ESBUILD.__getOwnPropDesc(from, key)) || desc.enumerable })
 
                             return to
                         },
 
                         __reExport: (target, mod, secondTarget) => (
-                            __copyProps(target, mod, 'default'),
-                            secondTarget && __copyProps(secondTarget, mod, 'default')
+                            ESBUILD.__copyProps(target, mod, 'default'),
+                            secondTarget && ESBUILD.__copyProps(secondTarget, mod, 'default')
                         ),
 
                         __toESM: (mod, isNodeMode, target) => (
-                            target = mod != null ? __create(__getProtoOf(mod)) : {},
-                            __copyProps(
+                            target = mod != null ? ESBUILD.__create(ESBUILD.__getProtoOf(mod)) : {},
+                            ESBUILD.__copyProps(
                                 isNodeMode || !mod || !mod.__esModule
-                                    ? __defProp(target, 'default', { value: mod, enumerable: true })
+                                    ? ESBUILD.__defProp(target, 'default', { value: mod, enumerable: true })
                                     : target,
                                 mod)
                         ),
 
-                        __toCommonJS: mod => __copyProps(__defProp({}, '__esModule', { value: true }), mod),
+                        __toCommonJS: mod => ESBUILD.__copyProps(ESBUILD.__defProp({}, '__esModule', { value: true }), mod),
 
                         __decorateClass: (decorators, target, key, kind) => {
-                            var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc(target, key) : target
+                            var result = kind > 1 ? void 0 : kind ? ESBUILD.__getOwnPropDesc(target, key) : target
                             for (var i = decorators.length - 1, decorator; i >= 0; i--)
                                 if (decorator = decorators[i])
                                     result = (kind ? decorator(target, key, result) : decorator(result)) || result
-                            if (kind && result) __defProp(target, key, result)
+                            if (kind && result) ESBUILD.__defProp(target, key, result)
                             return result
                         },
                         __decorateParam: (index, decorator) => (target, key) => decorator(target, key, index),
 
-                        __decoratorStart: base => [, , , __create(base?.[__knownSymbol('metadata')] ?? null)],
+                        __decoratorStart: base => [, , , ESBUILD.__create(base?.[ESBUILD.__knownSymbol('metadata')] ?? null)],
                         __decoratorStrings: ['class', 'method', 'getter', 'setter', 'accessor', 'field', 'value', 'get', 'set'],
-                        __expectFn: fn => fn !== void 0 && typeof fn !== 'function' ? __typeError('Function expected') : fn,
-                        __decoratorContext: (kind, name, done, metadata, fns) => ({ kind: __decoratorStrings[kind], name, metadata, addInitializer: fn =>
-                            done._ ? __typeError('Already initialized') : fns.push(__expectFn(fn || null)) }),
-                        __decoratorMetadata: (array, target) => __defNormalProp(target, __knownSymbol('metadata'), array[3]),
+                        __expectFn: fn => fn !== void 0 && typeof fn !== 'function' ? ESBUILD.__typeError('Function expected') : fn,
+                        __decoratorContext: (kind, name, done, metadata, fns) => ({ kind: ESBUILD.__decoratorStrings[kind], name, metadata, addInitializer: fn =>
+                            done._ ? ESBUILD.__typeError('Already initialized') : fns.push(ESBUILD.__expectFn(fn || null)) }),
+                        __decoratorMetadata: (array, target) => ESBUILD.__defNormalProp(target, ESBUILD.__knownSymbol('metadata'), array[3]),
                         __runInitializers: (array, flags, self, value) => {
                             for (var i = 0, fns = array[flags >> 1], n = fns && fns.length; i < n; i++) flags & 1 ? fns[i].call(self) : value = fns[i].call(self, value)
                             return value
                         },
                         __decorateElement: (array, flags, name, decorators, target, extra) => {
                             var fn, it, done, ctx, access, k = flags & 7, s = !!(flags & 8), p = !!(flags & 16)
-                            var j = k > 3 ? array.length + 1 : k ? s ? 1 : 2 : 0, key = __decoratorStrings[k + 5]
+                            var j = k > 3 ? array.length + 1 : k ? s ? 1 : 2 : 0, key = ESBUILD.__decoratorStrings[k + 5]
                             var initializers = k > 3 && (array[j - 1] = []), extraInitializers = array[j] || (array[j] = [])
                             var desc = k && (
                                 !p && !s && (target = target.prototype),
                                 k < 5 && (k > 3 || !p) &&
-                            __getOwnPropDesc(k < 4 ? target : { get [name]() { return __privateGet(this, extra) }, set [name](x) { return __privateSet(this, extra, x) } }, name)
+                            ESBUILD.__getOwnPropDesc(k < 4 ? target : { get [name]() { return ESBUILD.__privateGet(this, extra) }, set [name](x) { return ESBUILD.__privateSet(this, extra, x) } }, name)
                             )
-                            k ? p && k < 4 && __name(extra, (k > 2 ? 'set ' : k > 1 ? 'get ' : '') + name) : __name(target, name)
+                            k ? p && k < 4 && ESBUILD.__name(extra, (k > 2 ? 'set ' : k > 1 ? 'get ' : '') + name) : ESBUILD.__name(target, name)
 
                             for (var i = decorators.length - 1; i >= 0; i--) {
-                                ctx = __decoratorContext(k, name, done = {}, array[3], extraInitializers)
+                                ctx = ESBUILD.__decoratorContext(k, name, done = {}, array[3], extraInitializers)
 
                                 if (k) {
-                                    ctx.static = s, ctx.private = p, access = ctx.access = { has: p ? x => __privateIn(target, x) : x => name in x }
-                                    if (k ^ 3) access.get = p ? x => (k ^ 1 ? __privateGet : __privateMethod)(x, target, k ^ 4 ? extra : desc.get) : x => x[name]
-                                    if (k > 2) access.set = p ? (x, y) => __privateSet(x, target, y, k ^ 4 ? extra : desc.set) : (x, y) => x[name] = y
+                                    ctx.static = s, ctx.private = p, access = ctx.access = { has: p ? x => ESBUILD.__privateIn(target, x) : x => name in x }
+                                    if (k ^ 3) access.get = p ? x => (k ^ 1 ? ESBUILD.__privateGet : ESBUILD.__privateMethod)(x, target, k ^ 4 ? extra : desc.get) : x => x[name]
+                                    if (k > 2) access.set = p ? (x, y) => ESBUILD.__privateSet(x, target, y, k ^ 4 ? extra : desc.set) : (x, y) => x[name] = y
                                 }
 
                                 it = (0, decorators[i])(k ? k < 4 ? p ? extra : desc[key] : k > 4 ? void 0 : { get: desc.get, set: desc.set } : target, ctx), done._ = 1
 
-                                if (k ^ 4 || it === void 0) __expectFn(it) && (k > 4 ? initializers.unshift(it) : k ? p ? extra = it : desc[key] = it : target = it)
-                                else if (typeof it !== 'object' || it === null) __typeError('Object expected')
-                                else __expectFn(fn = it.get) && (desc.get = fn), __expectFn(fn = it.set) && (desc.set = fn), __expectFn(fn = it.init) && initializers.unshift(fn)
+                                if (k ^ 4 || it === void 0) ESBUILD.__expectFn(it) && (k > 4 ? initializers.unshift(it) : k ? p ? extra = it : desc[key] = it : target = it)
+                                else if (typeof it !== 'object' || it === null) ESBUILD.__typeError('Object expected')
+                                else ESBUILD.__expectFn(fn = it.get) && (desc.get = fn), ESBUILD.__expectFn(fn = it.set) && (desc.set = fn), ESBUILD.__expectFn(fn = it.init) && initializers.unshift(fn)
                             }
 
-                            return k || __decoratorMetadata(array, target),
-                                desc && __defProp(target, name, desc),
+                            return k || ESBUILD.__decoratorMetadata(array, target),
+                                desc && ESBUILD.__defProp(target, name, desc),
                                 p ? k ^ 4 ? extra : desc : target
                         },
 
                         __publicField: (obj, key, value) => (
-                            __defNormalProp(obj, typeof key !== 'symbol' ? key + '' : key, value)
+                            ESBUILD.__defNormalProp(obj, typeof key !== 'symbol' ? key + '' : key, value)
                         ),
                         __accessCheck: (obj, member, msg) => (
-                            member.has(obj) || __typeError('Cannot ' + msg)
+                            member.has(obj) || ESBUILD.__typeError('Cannot ' + msg)
                         ),
                         __privateIn: (member, obj) => (
-                            Object(obj) !== obj ? __typeError('Cannot use the "in" operator on this value') :
+                            Object(obj) !== obj ? ESBUILD.__typeError('Cannot use the "in" operator on this value') :
                             member.has(obj)
                         ),
                         __privateGet: (obj, member, getter) => (
-                            __accessCheck(obj, member, 'read from private field'),
+                            ESBUILD.__accessCheck(obj, member, 'read from private field'),
                             getter ? getter.call(obj) : member.get(obj)
                         ),
                         __privateAdd: (obj, member, value) => (
-                            member.has(obj) ? __typeError('Cannot add the same private member more than once') :
+                            member.has(obj) ? ESBUILD.__typeError('Cannot add the same private member more than once') :
                             member instanceof WeakSet ? member.add(obj) : member.set(obj, value)
                         ),
                         __privateSet: (obj, member, value, setter) => (
-                            __accessCheck(obj, member, 'write to private field'),
+                            ESBUILD.__accessCheck(obj, member, 'write to private field'),
                             setter ? setter.call(obj, value) : member.set(obj, value),
                             value
                         ),
                         __privateMethod: (obj, member, method) => (
-                            __accessCheck(obj, member, 'access private method'),
+                            ESBUILD.__accessCheck(obj, member, 'access private method'),
                             method
                         ),
                         __earlyAccess: (name) => {
@@ -1182,19 +1196,19 @@ BGE.files = {
                         },
 
                         __privateWrapper: (obj, member, setter, getter) => ({
-                            set _(value) { __privateSet(obj, member, value, setter) },
-                            get _() { return __privateGet(obj, member, getter) },
+                            set _(value) { ESBUILD.__privateSet(obj, member, value, setter) },
+                            get _() { return ESBUILD.__privateGet(obj, member, getter) },
                         }),
 
-                        __superGet: (cls, obj, key) => __reflectGet(__getProtoOf(cls), key, obj),
-                        __superSet: (cls, obj, key, val) => (__reflectSet(__getProtoOf(cls), key, val, obj), val),
+                        __superGet: (cls, obj, key) => ESBUILD.__reflectGet(ESBUILD.__getProtoOf(cls), key, obj),
+                        __superSet: (cls, obj, key, val) => (ESBUILD.__reflectSet(ESBUILD.__getProtoOf(cls), key, val, obj), val),
 
                         __superWrapper: (cls, obj, key) => ({
-                            get _() { return __superGet(cls, obj, key) },
-                            set _(val) { __superSet(cls, obj, key, val) },
+                            get _() { return ESBUILD.__superGet(cls, obj, key) },
+                            set _(val) { ESBUILD.__superSet(cls, obj, key, val) },
                         }),
 
-                        __template: (cooked, raw) => __freeze(__defProp(cooked, 'raw', { value: __freeze(raw || cooked.slice()) })),
+                        __template: (cooked, raw) => ESBUILD.__freeze(ESBUILD.__defProp(cooked, 'raw', { value: ESBUILD.__freeze(raw || cooked.slice()) })),
 
                         __async: (__this, __arguments, generator) => {
                             return new Promise((resolve, reject) => {
@@ -1224,7 +1238,7 @@ BGE.files = {
                         __asyncGenerator: (__this, __arguments, generator) => {
                             var resume = (k, v, yes, no) => {
                                 try {
-                                    var x = generator[k](v), isAwait = (v = x.value) instanceof __await, done = x.done
+                                    var x = generator[k](v), isAwait = (v = x.value) instanceof ESBUILD.__await, done = x.done
                                     Promise.resolve(isAwait ? v[0] : v)
                                         .then(y => isAwait
                                             ? resume(k === 'return' ? k : 'next', v[1] ? { done: y.done, value: y.value } : y, yes, no)
@@ -1242,16 +1256,16 @@ BGE.files = {
                                 call
                             ), q, it = {}
                             return generator = generator.apply(__this, __arguments),
-                                it[__knownSymbol('asyncIterator')] = () => it,
+                                it[ESBUILD.__knownSymbol('asyncIterator')] = () => it,
                                 method('next'),
                                 method('throw'),
                                 method('return'),
                                 it
                         },
                         __yieldStar: value => {
-                            var obj = value[__knownSymbol('asyncIterator')], isAwait = false, method, it = {}
+                            var obj = value[ESBUILD.__knownSymbol('asyncIterator')], isAwait = false, method, it = {}
                             if (obj == null) {
-                                obj = value[__knownSymbol('iterator')]()
+                                obj = value[ESBUILD.__knownSymbol('iterator')]()
                                 method = k => it[k] = x => obj[k](x)
                             } else {
                                 obj = obj.call(value)
@@ -1264,15 +1278,15 @@ BGE.files = {
                                     isAwait = true
                                     return {
                                         done: false,
-                                        value: new __await(new Promise(resolve => {
+                                        value: new ESBUILD.__await(new Promise(resolve => {
                                             var x = obj[k](v)
-                                            if (!(x instanceof Object)) __typeError('Object expected')
+                                            if (!(x instanceof Object)) ESBUILD.__typeError('Object expected')
                                             resolve(x)
                                         }), 1),
                                     }
                                 }
                             }
-                            return it[__knownSymbol('iterator')] = () => it,
+                            return it[ESBUILD.__knownSymbol('iterator')] = () => it,
                                 method('next'),
                                 'throw' in obj ? method('throw') : it.throw = x => { throw x },
                                 'return' in obj && method('return'),
@@ -1281,9 +1295,9 @@ BGE.files = {
 
 
                         __forAwait: (obj, it, method) =>
-                            (it = obj[__knownSymbol('asyncIterator')])
+                            (it = obj[ESBUILD.__knownSymbol('asyncIterator')])
                                 ? it.call(obj)
-                                : (obj = obj[__knownSymbol('iterator')](),
+                                : (obj = obj[ESBUILD.__knownSymbol('iterator')](),
                                     it = {},
                                     method = (key, fn) =>
                                         (fn = obj[key]) && (it[key] = arg =>
@@ -1299,14 +1313,14 @@ BGE.files = {
 
                         __using: (stack, value, async) => {
                             if (value != null) {
-                                if (typeof value !== 'object' && typeof value !== 'function') __typeError('Object expected')
+                                if (typeof value !== 'object' && typeof value !== 'function') ESBUILD.__typeError('Object expected')
                                 var dispose, inner
-                                if (async) dispose = value[__knownSymbol('asyncDispose')]
+                                if (async) dispose = value[ESBUILD.__knownSymbol('asyncDispose')]
                                 if (dispose === void 0) {
-                                    dispose = value[__knownSymbol('dispose')]
+                                    dispose = value[ESBUILD.__knownSymbol('dispose')]
                                     if (async) inner = dispose
                                 }
-                                if (typeof dispose !== 'function') __typeError('Object not disposable')
+                                if (typeof dispose !== 'function') ESBUILD.__typeError('Object not disposable')
                                 if (inner) dispose = function() { try { inner.call(this) } catch (e) { return Promise.reject(e) } }
                                 stack.push([async, dispose, value])
                             } else if (async) {
