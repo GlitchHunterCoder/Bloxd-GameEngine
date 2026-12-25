@@ -1,207 +1,680 @@
+/**
+    TSDocs
+
+    # instead of @ to explain
+
+    TSDoc API:
+
+    #type {type} - set a type
+    #typedef {type} typename - define a type alias
+    #template {type} T - set a template type
+
+    #type {import("path")}  // import returns void, syntax import(...)[type] is how it survives
+    #import * as Type from "path" // Type is namespace, breaks if put inside other types
+    #import {Type} from "path" // can be used inside other types
+
+    #enum {type} - set an enum type
+
+    #ts-expect-error
+    #ts-check
+    #ts-nocheck
+    #ts-ignore
+
+    // .d.ts - imports {Types} into scope, returns types
+    // .js - imports {Types} into scope, returns void
+**/
+
+/* Utilitys */ ;{
+    /**
+        @template T
+        @template [N=1]
+        @template {number[]} [Depth=[]]
+        @typedef {Depth['length'] extends N
+            ? T
+            : T extends string | number | boolean | null | undefined
+                ? T & {}
+                : T extends readonly (infer U)[]
+                    ? Expand<U, N, [...Depth, 0]>[]
+                    : T extends (infer U)[]
+                        ? Expand<U, N, [...Depth, 0]>[]
+                        : T extends object
+                            ? { [K in keyof T]: Expand<T[K], N, [...Depth, 0]> }
+                            : T} Expand
+    **/
+}; /* Bloxd Types */ ;{
+    /**
+        @import * as Bloxd_Index from "@bloxd"
+        @import * as Plugins_Debug from "@plugins/debug"
+        @import * as Plugins_Dialogue from "@plugins/dialogue"
+        @import * as Plugins_Helpers from "@plugins/helpers"
+        @import * as Plugins_SessionBasedGame from "@plugins/sessionBasedGame"
+    **//**
+        @typedef {{
+            bloxd:{
+                index:{ GameApi:Bloxd_Index.GameApi, Console:Bloxd_Index.Console, EntityId:Bloxd_Index.EntityId, Pos:Bloxd_Index.Pos, LifeformId:Bloxd_Index.LifeformId, PlayerId:Bloxd_Index.PlayerId, PlayerDbId:Bloxd_Index.PlayerDbId, LifeformBodyPart:Bloxd_Index.LifeformBodyPart, PlayerAttemptDamageOtherPlayerOpts:Bloxd_Index.PlayerAttemptDamageOtherPlayerOpts, HittingSoundOverride:Bloxd_Index.HittingSoundOverride, DamageCause:Bloxd_Index.DamageCause, ItemName:Bloxd_Index.ItemName, EnchantmentAttributes:Bloxd_Index.EnchantmentAttributes, EnchantmentPerk:Bloxd_Index.EnchantmentPerk, EnchantmentTier:Bloxd_Index.EnchantmentTier, CustomTextStyling:Bloxd_Index.CustomTextStyling, TranslatedText:Bloxd_Index.TranslatedText, EntityName:Bloxd_Index.EntityName, Rank:Bloxd_Index.Rank, StyledIcon:Bloxd_Index.StyledIcon, FontSize:Bloxd_Index.FontSize, StyledText:Bloxd_Index.StyledText, TextStyle:Bloxd_Index.TextStyle, ProgressBar:Bloxd_Index.ProgressBar, StyledKeyBinding:Bloxd_Index.StyledKeyBinding, NoaAction:Bloxd_Index.NoaAction, ClientOption:Bloxd_Index.ClientOption, EarthSkyBox:Bloxd_Index.EarthSkyBox, Vec3:Bloxd_Index.Vec3, LobbyLeaderboardInfo:Bloxd_Index.LobbyLeaderboardInfo, TextWithDisplayOptions:Bloxd_Index.TextWithDisplayOptions, CustomButtonsType:Bloxd_Index.CustomButtonsType, CustomButtonType:Bloxd_Index.CustomButtonType, HeaderChip:Bloxd_Index.HeaderChip, DialogueText:Bloxd_Index.DialogueText, SpeechVoice:Bloxd_Index.SpeechVoice, SpeechVoicePreset:Bloxd_Index.SpeechVoicePreset, SpeechSynth:Bloxd_Index.SpeechSynth, SpeechSynthWaveform:Bloxd_Index.SpeechSynthWaveform, SpeechIntonation:Bloxd_Index.SpeechIntonation, GunshotOrigin:Bloxd_Index.GunshotOrigin, CameraSettings:Bloxd_Index.CameraSettings, DefaultCameraSettings:Bloxd_Index.DefaultCameraSettings, FixedCameraSettings:Bloxd_Index.FixedCameraSettings, FollowCameraSettings:Bloxd_Index.FollowCameraSettings, PathCameraSettings:Bloxd_Index.PathCameraSettings, FrameCameraSettings:Bloxd_Index.FrameCameraSettings, CameraSettingsBase:Bloxd_Index.CameraSettingsBase, CameraEasing:Bloxd_Index.CameraEasing, CameraTransition:Bloxd_Index.CameraTransition, CameraPlayerFacing:Bloxd_Index.CameraPlayerFacing, CameraPlayerLook:Bloxd_Index.CameraPlayerLook, CameraTarget:Bloxd_Index.CameraTarget, CameraFollowAnchor:Bloxd_Index.CameraFollowAnchor, CameraOffsetSpace:Bloxd_Index.CameraOffsetSpace, CameraPathKeyframe:Bloxd_Index.CameraPathKeyframe, ShopCategoryKey:Bloxd_Index.ShopCategoryKey, ShopItemKey:Bloxd_Index.ShopItemKey, ShopItem:Bloxd_Index.ShopItem, ShopItemUserInput:Bloxd_Index.ShopItemUserInput, SmpShopItemMeta:Bloxd_Index.SmpShopItemMeta, SmpListingFeeRule:Bloxd_Index.SmpListingFeeRule, LoadoutShopItemMeta:Bloxd_Index.LoadoutShopItemMeta, LoadoutGunClass:Bloxd_Index.LoadoutGunClass, BedwarsShopItemMeta:Bloxd_Index.BedwarsShopItemMeta, BedwarsBoardStat:Bloxd_Index.BedwarsBoardStat, SchematicId:Bloxd_Index.SchematicId, ShopItemBadgeType:Bloxd_Index.ShopItemBadgeType, ShopCategoryConfig:Bloxd_Index.ShopCategoryConfig, SmpShopCategoryKind:Bloxd_Index.SmpShopCategoryKind, LoadoutShopCategory:Bloxd_Index.LoadoutShopCategory, BedwarsShopCategory:Bloxd_Index.BedwarsShopCategory, BedwarsShopTab:Bloxd_Index.BedwarsShopTab, OtherEntitySetting:Bloxd_Index.OtherEntitySetting, EntityMeshScalingMap:Bloxd_Index.EntityMeshScalingMap, EntityNamedNode:Bloxd_Index.EntityNamedNode, PlayerMeshNamedNode:Bloxd_Index.PlayerMeshNamedNode, ColourOrGradient:Bloxd_Index.ColourOrGradient, LinearGradient:Bloxd_Index.LinearGradient, LobbyLeaderboardValues:Bloxd_Index.LobbyLeaderboardValues, ChatTags:Bloxd_Index.ChatTags, NameTagInfo:Bloxd_Index.NameTagInfo, RankInfo:Bloxd_Index.RankInfo, HealthbarInfo:Bloxd_Index.HealthbarInfo, NameTagBorder:Bloxd_Index.NameTagBorder, HealthbarDisplay:Bloxd_Index.HealthbarDisplay, HealthbarColourGradient:Bloxd_Index.HealthbarColourGradient, NameTagBorderStyle:Bloxd_Index.NameTagBorderStyle, NameTagBorderTarget:Bloxd_Index.NameTagBorderTarget, MultilineTextBox:Bloxd_Index.MultilineTextBox, TempParticleSystemOpts:Bloxd_Index.TempParticleSystemOpts, ParticlePresetOpts:Bloxd_Index.ParticlePresetOpts, ParticleSystemOpts:Bloxd_Index.ParticleSystemOpts, VelocityGradient:Bloxd_Index.VelocityGradient, TimeColorGradient:Bloxd_Index.TimeColorGradient, RandomColorGradient:Bloxd_Index.RandomColorGradient, ParticlePresetId:Bloxd_Index.ParticlePresetId, AnimationSchema:Bloxd_Index.AnimationSchema, BlockbenchAnimationSchema:Bloxd_Index.BlockbenchAnimationSchema, LoopModeSchema:Bloxd_Index.LoopModeSchema, AnimationTimelineSchema:Bloxd_Index.AnimationTimelineSchema, KeyframeSchema:Bloxd_Index.KeyframeSchema, LerpPointSchema:Bloxd_Index.LerpPointSchema, Point:Bloxd_Index.Point, LerpModeSchema:Bloxd_Index.LerpModeSchema, BlockbenchLoopModeSchema:Bloxd_Index.BlockbenchLoopModeSchema, BlockbenchAnimationTimelineSchema:Bloxd_Index.BlockbenchAnimationTimelineSchema, TimestampString:Bloxd_Index.TimestampString, BlockbenchAnimationFrameSchema:Bloxd_Index.BlockbenchAnimationFrameSchema, BlockbenchLerpModeSchema:Bloxd_Index.BlockbenchLerpModeSchema, NodeSkeletonAnimationSchema:Bloxd_Index.NodeSkeletonAnimationSchema, NodeName:Bloxd_Index.NodeName, NodeAnimationSchema:Bloxd_Index.NodeAnimationSchema, BlockbenchBonesAnimationSchema:Bloxd_Index.BlockbenchBonesAnimationSchema, BlockbenchBoneAnimationSchema:Bloxd_Index.BlockbenchBoneAnimationSchema, MobId:Bloxd_Index.MobId, MobDbId:Bloxd_Index.MobDbId, BlockName:Bloxd_Index.BlockName, BlockId:Bloxd_Index.BlockId, WorldBlockChangedInfo:Bloxd_Index.WorldBlockChangedInfo, WorldBlockChangedCause:Bloxd_Index.WorldBlockChangedCause, GameChunk:Bloxd_Index.GameChunk, PersistedExtraInfo:Bloxd_Index.PersistedExtraInfo, StairsCorner:Bloxd_Index.StairsCorner, MobType:Bloxd_Index.MobType, ItemAttributes:Bloxd_Index.ItemAttributes, ItemDropOptions:Bloxd_Index.ItemDropOptions, AudioEntityOpts:Bloxd_Index.AudioEntityOpts, AnimParams:Bloxd_Index.AnimParams, HarvestType:Bloxd_Index.HarvestType, BlockMetadataModelType:Bloxd_Index.BlockMetadataModelType, SpecialToolDrop:Bloxd_Index.SpecialToolDrop, RecursiveReadonly:Bloxd_Index.RecursiveReadonly, Primitive:Bloxd_Index.Primitive, SoundType:Bloxd_Index.SoundType, GunStatsOverride:Bloxd_Index.GunStatsOverride, GunMetadata:Bloxd_Index.GunMetadata, NonOverridableStats:Bloxd_Index.NonOverridableStats, GunCategory:Bloxd_Index.GunCategory, WeaponComboInfo:Bloxd_Index.WeaponComboInfo, AnyMetadataItem:Bloxd_Index.AnyMetadataItem, CustomItemStat:Bloxd_Index.CustomItemStat, InvenItem:Bloxd_Index.InvenItem, RecipesForItem:Bloxd_Index.RecipesForItem, EntityType:Bloxd_Index.EntityType, NetworkedEntityType:Bloxd_Index.NetworkedEntityType, LifeformType:Bloxd_Index.LifeformType, ThrowableItem:Bloxd_Index.ThrowableItem, MobHerdId:Bloxd_Index.MobHerdId, MobSpawnOpts:Bloxd_Index.MobSpawnOpts, MobVariation:Bloxd_Index.MobVariation, MobSetting:Bloxd_Index.MobSetting, MobSettings:Bloxd_Index.MobSettings, MobItemDrop:Bloxd_Index.MobItemDrop, MobBurstAttackInfo:Bloxd_Index.MobBurstAttackInfo, MobArmour:Bloxd_Index.MobArmour, MobWarpTargetSpecialAttackInfo:Bloxd_Index.MobWarpTargetSpecialAttackInfo, MobCombatTetherCombatInfo:Bloxd_Index.MobCombatTetherCombatInfo, MobEvadeInfo:Bloxd_Index.MobEvadeInfo, MobChargeSpecialAttackInfo:Bloxd_Index.MobChargeSpecialAttackInfo, MobTameInfo:Bloxd_Index.MobTameInfo, MobPetInfo:Bloxd_Index.MobPetInfo, MobHealthRegenSettings:Bloxd_Index.MobHealthRegenSettings, MobBridgeInfo:Bloxd_Index.MobBridgeInfo, MobSlideInfo:Bloxd_Index.MobSlideInfo, MobJumpInfo:Bloxd_Index.MobJumpInfo, MobRandomFacingInfo:Bloxd_Index.MobRandomFacingInfo, ArmourPart:Bloxd_Index.ArmourPart, MobArmourPiece:Bloxd_Index.MobArmourPiece, TempMobParticleOpts:Bloxd_Index.TempMobParticleOpts, MobParticleOpts:Bloxd_Index.MobParticleOpts, MeshParticleSystemOpts:Bloxd_Index.MeshParticleSystemOpts, CommonMeshEntityOpts:Bloxd_Index.CommonMeshEntityOpts, PlayerPose:Bloxd_Index.PlayerPose, ItemNameWithEffects:Bloxd_Index.ItemNameWithEffects, LevelUpBonuses:Bloxd_Index.LevelUpBonuses, EffectOpts:Bloxd_Index.EffectOpts, PotionEffect:Bloxd_Index.PotionEffect, MobFeedLevelUpLevels:Bloxd_Index.MobFeedLevelUpLevels, MobLevelUpBonus:Bloxd_Index.MobLevelUpBonus, MobFeedLevel:Bloxd_Index.MobFeedLevel, InclusiveRange:Bloxd_Index.InclusiveRange, Bounds:Bloxd_Index.Bounds, MutableBounds:Bloxd_Index.MutableBounds, MobAiState:Bloxd_Index.MobAiState, MobAiStateParams:Bloxd_Index.MobAiStateParams, MobWorldView:Bloxd_Index.MobWorldView, MobAiStateOptions:Bloxd_Index.MobAiStateOptions, MeshEntityType:Bloxd_Index.MeshEntityType, MeshEntityOpts:Bloxd_Index.MeshEntityOpts, MeshEntityPhysicsOpts:Bloxd_Index.MeshEntityPhysicsOpts, BlockNameOrId:Bloxd_Index.BlockNameOrId, Cosmetics:Bloxd_Index.Cosmetics, LeaderboardMeshOpts:Bloxd_Index.LeaderboardMeshOpts, CosmeticType:Bloxd_Index.CosmeticType, CosmeticName:Bloxd_Index.CosmeticName, LeaderboardWindow:Bloxd_Index.LeaderboardWindow, QTEType:Bloxd_Index.QTEType, QTEClientParameters:Bloxd_Index.QTEClientParameters, QTEParametersForType:Bloxd_Index.QTEParametersForType, QTEDefinitions:Bloxd_Index.QTEDefinitions, ProgressBarQteParams:Bloxd_Index.ProgressBarQteParams, ProgressBarQteState:Bloxd_Index.ProgressBarQteState, TimedClickQteParams:Bloxd_Index.TimedClickQteParams, TimedClickQteState:Bloxd_Index.TimedClickQteState, GravityBarQteParams:Bloxd_Index.GravityBarQteParams, GravityBarQteState:Bloxd_Index.GravityBarQteState, PrecisionBarQteParams:Bloxd_Index.PrecisionBarQteParams, PrecisionBarQteState:Bloxd_Index.PrecisionBarQteState, RhythmClickQteParams:Bloxd_Index.RhythmClickQteParams, RhythmClickQteState:Bloxd_Index.RhythmClickQteState, QTERequestId:Bloxd_Index.QTERequestId, UiRequestId:Bloxd_Index.UiRequestId, IngameIconName:Bloxd_Index.IngameIconName, InbuiltEffectInfo:Bloxd_Index.InbuiltEffectInfo, PlayerPhysicsState:Bloxd_Index.PlayerPhysicsState, PhysicsTier:Bloxd_Index.PhysicsTier, PhysicsTiers:Bloxd_Index.PhysicsTiers, VehicleSeat:Bloxd_Index.VehicleSeat, SettableVehicleSetting:Bloxd_Index.SettableVehicleSetting, SettableVehicleSettingValue:Bloxd_Index.SettableVehicleSettingValue, VehicleSetting:Bloxd_Index.VehicleSetting, BlockVehicleSetting:Bloxd_Index.BlockVehicleSetting, ResolvedPhysicsSettings:Bloxd_Index.ResolvedPhysicsSettings, ByBlockRecordKey:Bloxd_Index.ByBlockRecordKey, DefaultPhysicsTypeSettings:Bloxd_Index.DefaultPhysicsTypeSettings, AllPhysicsSettings:Bloxd_Index.AllPhysicsSettings, ImpactCameraShakeOpts:Bloxd_Index.ImpactCameraShakeOpts, SteeringOpts:Bloxd_Index.SteeringOpts, FluidSkipOpts:Bloxd_Index.FluidSkipOpts, AirborneModeOpts:Bloxd_Index.AirborneModeOpts, AirborneMovementOpts:Bloxd_Index.AirborneMovementOpts, FallSpeedLimitOpts:Bloxd_Index.FallSpeedLimitOpts, HeadingAirborneMovement:Bloxd_Index.HeadingAirborneMovement, CameraDirectionAirborneMovement:Bloxd_Index.CameraDirectionAirborneMovement, PerBlockVehicleSetting:Bloxd_Index.PerBlockVehicleSetting, VehicleSettingValue:Bloxd_Index.VehicleSettingValue, BlockVehicleSettingValue:Bloxd_Index.BlockVehicleSettingValue, PerBlockVehicleSettingValue:Bloxd_Index.PerBlockVehicleSettingValue, MeshEntityVehicleType:Bloxd_Index.MeshEntityVehicleType, VehicleSpawnOpts:Bloxd_Index.VehicleSpawnOpts, AngleDir:Bloxd_Index.AngleDir, BlockRaycastResult:Bloxd_Index.BlockRaycastResult, MeshParticleSystemUpdates:Bloxd_Index.MeshParticleSystemUpdates, MeshParticleSystemUpdate:Bloxd_Index.MeshParticleSystemUpdate, UgcCurrencyInfo:Bloxd_Index.UgcCurrencyInfo, UserCallbacks:Bloxd_Index.UserCallbacks, WorldGamemode:Bloxd_Index.WorldGamemode, QueuedCommandId:Bloxd_Index.QueuedCommandId, QueuedStatusString:Bloxd_Index.QueuedStatusString, UiRequestClientParameters:Bloxd_Index.UiRequestClientParameters, CreatorProductInfo:Bloxd_Index.CreatorProductInfo, CreatorMembershipInfo:Bloxd_Index.CreatorMembershipInfo, MultiBlockInfo:Bloxd_Index.MultiBlockInfo, DamageInfo:Bloxd_Index.DamageInfo, BoughtShopItem:Bloxd_Index.BoughtShopItem, CreatorPurchasePromptOutcome:Bloxd_Index.CreatorPurchasePromptOutcome, OnPlayerChatObjectResponse:Bloxd_Index.OnPlayerChatObjectResponse, ChatMessageObject:Bloxd_Index.ChatMessageObject, FishingAttemptOptions:Bloxd_Index.FishingAttemptOptions, _TypeOf:Bloxd_Index._TypeOf, ItemMetaInfo:Bloxd_Index.ItemMetaInfo, BlockMetadataItem:Bloxd_Index.BlockMetadataItem, NonBlockMetadataItem:Bloxd_Index.NonBlockMetadataItem, LoadedChunk:Bloxd_Index.LoadedChunk, Song:Bloxd_Index.Song, ParticleSystemBlendMode:Bloxd_Index.ParticleSystemBlendMode, HalfblockPlacement:Bloxd_Index.HalfblockPlacement, WalkThroughType:Bloxd_Index.WalkThroughType, LobbyType:Bloxd_Index.LobbyType, PhysicsType:Bloxd_Index.PhysicsType, BoatTier:Bloxd_Index.BoatTier, GliderTier:Bloxd_Index.GliderTier, BalloonTier:Bloxd_Index.BalloonTier, SleepingTier:Bloxd_Index.SleepingTier, CarTier:Bloxd_Index.CarTier, MovementType:Bloxd_Index.MovementType, ExplosionType:Bloxd_Index.ExplosionType, ClientOptions:Bloxd_Index.ClientOptions, OtherEntitySettings:Bloxd_Index.OtherEntitySettings },
+                globals:{ myId:myId, thisPos:thisPos, lobbyOwnerId:lobbyOwnerId, console:console, api:api, tick:tick, onClose:onClose, onPlayerJoin:onPlayerJoin, onPlayerLeave:onPlayerLeave, onPlayerJump:onPlayerJump, onRespawnRequest:onRespawnRequest, playerCommand:playerCommand, onPlayerChat:onPlayerChat, onPlayerAttemptChangeBlock:onPlayerAttemptChangeBlock, onPlayerChangeBlock:onPlayerChangeBlock, onPlayerDropItem:onPlayerDropItem, onPlayerPickedUpItem:onPlayerPickedUpItem, onPlayerSelectInventorySlot:onPlayerSelectInventorySlot, onBlockStand:onBlockStand, onBlockStandStart:onBlockStandStart, onBlockStandStop:onBlockStandStop, onPlayerAttemptCraft:onPlayerAttemptCraft, onPlayerCraft:onPlayerCraft, onPlayerAttemptOpenChest:onPlayerAttemptOpenChest, onPlayerOpenedChest:onPlayerOpenedChest, onPlayerMoveItemOutOfInventory:onPlayerMoveItemOutOfInventory, onPlayerMoveInvenItem:onPlayerMoveInvenItem, onPlayerMoveItemIntoIdxs:onPlayerMoveItemIntoIdxs, onPlayerSwapInvenSlots:onPlayerSwapInvenSlots, onPlayerMoveInvenItemWithAmt:onPlayerMoveInvenItemWithAmt, onPlayerAttemptAltAction:onPlayerAttemptAltAction, onPlayerAltAction:onPlayerAltAction, onPlayerClick:onPlayerClick, onPlayerClickUp:onPlayerClickUp, onClientOptionUpdated:onClientOptionUpdated, onMobSettingUpdated:onMobSettingUpdated, onInventoryUpdated:onInventoryUpdated, onChestUpdated:onChestUpdated, onWorldAttemptChangeBlock:onWorldAttemptChangeBlock, onWorldChangeBlock:onWorldChangeBlock, onCreateBloxdMeshEntity:onCreateBloxdMeshEntity, onEntityCollision:onEntityCollision, onPlayerAttemptSpawnMob:onPlayerAttemptSpawnMob, onWorldAttemptSpawnMob:onWorldAttemptSpawnMob, onPlayerSpawnMob:onPlayerSpawnMob, onWorldSpawnMob:onWorldSpawnMob, onWorldAttemptDespawnMob:onWorldAttemptDespawnMob, onMobDespawned:onMobDespawned, onPlayerAttemptSpawnVehicle:onPlayerAttemptSpawnVehicle, onWorldAttemptSpawnVehicle:onWorldAttemptSpawnVehicle, onPlayerSpawnVehicle:onPlayerSpawnVehicle, onWorldSpawnVehicle:onWorldSpawnVehicle, onVehicleDespawned:onVehicleDespawned, onEntityDeleted:onEntityDeleted, onPlayerAttack:onPlayerAttack, onPlayerDamagingOtherPlayer:onPlayerDamagingOtherPlayer, onPlayerDamagingMob:onPlayerDamagingMob, onMobDamagingPlayer:onMobDamagingPlayer, onMobDamagingOtherMob:onMobDamagingOtherMob, onAttemptKillPlayer:onAttemptKillPlayer, onPlayerKilledOtherPlayer:onPlayerKilledOtherPlayer, onMobKilledPlayer:onMobKilledPlayer, onPlayerKilledMob:onPlayerKilledMob, onMobKilledOtherMob:onMobKilledOtherMob, onPlayerPotionEffect:onPlayerPotionEffect, onPlayerReceivingKnockback:onPlayerReceivingKnockback, onPlayerDamagingMeshEntity:onPlayerDamagingMeshEntity, onPlayerBreakMeshEntity:onPlayerBreakMeshEntity, onPlayerUsedThrowable:onPlayerUsedThrowable, onPlayerThrowableHitTerrain:onPlayerThrowableHitTerrain, onTouchscreenActionButton:onTouchscreenActionButton, onTaskClaimed:onTaskClaimed, onChunkLoaded:onChunkLoaded, onPlayerRequestChunk:onPlayerRequestChunk, onItemDropCreated:onItemDropCreated, onPlayerStartChargingItem:onPlayerStartChargingItem, onPlayerFinishChargingItem:onPlayerFinishChargingItem, onPlayerAttemptFish:onPlayerAttemptFish, onPlayerSucceededFishCatch:onPlayerSucceededFishCatch, onPlayerFailedFishCatch:onPlayerFailedFishCatch, onPlayerFinishQTE:onPlayerFinishQTE, onPlayerToggledShopMenu:onPlayerToggledShopMenu, onPlayerPlayedEmote:onPlayerPlayedEmote, onPlayerEnteredVehicle:onPlayerEnteredVehicle, onPlayerExitedVehicle:onPlayerExitedVehicle, onPlayerBoughtShopItem:onPlayerBoughtShopItem, onPlayerPressedButton:onPlayerPressedButton, onPlayerReleasedButton:onPlayerReleasedButton, onUiRequestResponded:onUiRequestResponded, onPlayerProductPurchased:onPlayerProductPurchased, onPlayerMembershipChanged:onPlayerMembershipChanged, onPurchasePromptClosed:onPurchasePromptClosed, doPeriodicSave:doPeriodicSave, require:require },
+                lib:{ Map:Map, MapConstructor:MapConstructor, Set:Set, SetConstructor:SetConstructor, Array:Array, ArrayConstructor:ArrayConstructor, Function:Function, Math:Math, NumberConstructor:NumberConstructor, ObjectConstructor:ObjectConstructor, ReadonlyArray:ReadonlyArray, RegExp:RegExp, RegExpConstructor:RegExpConstructor, String:String, StringConstructor:StringConstructor, Int8Array:Int8Array, Uint8Array:Uint8Array, Int16Array:Int16Array, Uint16Array:Uint16Array, Int32Array:Int32Array, Uint32Array:Uint32Array, Float32Array:Float32Array, Float64Array:Float64Array, Generator:Generator, GeneratorFunction:GeneratorFunction, GeneratorFunctionConstructor:GeneratorFunctionConstructor, SymbolConstructor:SymbolConstructor, IteratorYieldResult:IteratorYieldResult, IteratorReturnResult:IteratorReturnResult, Iterator:Iterator, Iterable:Iterable, IterableIterator:IterableIterator, IteratorObject:IteratorObject, ArrayIterator:ArrayIterator, IArguments:IArguments, MapIterator:MapIterator, SetIterator:SetIterator, StringIterator:StringIterator, Int8ArrayConstructor:Int8ArrayConstructor, Uint8ArrayConstructor:Uint8ArrayConstructor, Int16ArrayConstructor:Int16ArrayConstructor, Uint16ArrayConstructor:Uint16ArrayConstructor, Int32ArrayConstructor:Int32ArrayConstructor, Uint32ArrayConstructor:Uint32ArrayConstructor, Float32ArrayConstructor:Float32ArrayConstructor, Float64ArrayConstructor:Float64ArrayConstructor, IteratorResult:IteratorResult, BuiltinIteratorReturn:BuiltinIteratorReturn, ProxyHandler:ProxyHandler, ProxyConstructor:ProxyConstructor, Proxy:Proxy, Symbol:Symbol, JSON:JSON, ArrayBuffer:ArrayBuffer, ArrayBufferConstructor:ArrayBufferConstructor, ArrayBufferTypes:ArrayBufferTypes, RegExpMatchArray:RegExpMatchArray, RegExpExecArray:RegExpExecArray, Number:Number, RegExpStringIterator:RegExpStringIterator, Error:Error, ErrorConstructor:ErrorConstructor, PropertyDescriptor:PropertyDescriptor, Object:Object, FunctionConstructor:FunctionConstructor, CallableFunction:CallableFunction, NewableFunction:NewableFunction, Boolean:Boolean, BooleanConstructor:BooleanConstructor, ConcatArray:ConcatArray, ArrayLike:ArrayLike, ArrayBufferView:ArrayBufferView, PropertyKey:PropertyKey, ThisParameterType:ThisParameterType, OmitThisParameter:OmitThisParameter, Partial:Partial, Required:Required, Readonly:Readonly, Pick:Pick, Record:Record, Exclude:Exclude, Extract:Extract, Omit:Omit, ArrayBufferLike:ArrayBufferLike, NaN:NaN, Infinity:Infinity, eval:eval }
+            },
+            plugins:{
+                debug:{ debugLog:typeof Plugins_Debug.debugLog },
+                dialogue:{ clearDialogue:typeof Plugins_Dialogue.clearDialogue, sayDialogue:typeof Plugins_Dialogue.sayDialogue, DialogueOpts:Plugins_Dialogue.DialogueOpts },
+                helpers:{ clearInterval:typeof Plugins_Helpers.clearInterval, clearTimeout:typeof Plugins_Helpers.clearTimeout, forceLoadChunk:typeof Plugins_Helpers.forceLoadChunk, getRandomItem:typeof Plugins_Helpers.getRandomItem, randomInt:typeof Plugins_Helpers.randomInt, setInterval:typeof Plugins_Helpers.setInterval, setTimeout:typeof Plugins_Helpers.setTimeout, shuffleArray:typeof Plugins_Helpers.shuffleArray, IntervalId:Plugins_Helpers.IntervalId, TimeoutId:Plugins_Helpers.TimeoutId },
+                sessionBasedGame: { SessionBasedGame: typeof Plugins_SessionBasedGame.SessionBasedGame, SessionBasedPlayer: typeof Plugins_SessionBasedGame.SessionBasedPlayer, createGame: typeof Plugins_SessionBasedGame.createGame, BaseMapInfo: Plugins_SessionBasedGame.BaseMapInfo, BaseTeamInfo: Plugins_SessionBasedGame.BaseTeamInfo, MapSource: Plugins_SessionBasedGame.MapSource, SessionBasedGameSetupOptions: Plugins_SessionBasedGame.SessionBasedGameSetupOptions }
+            }
+        }} Files
+    **/
+}; /* BGE */ ;{
+    /**
+        @typedef {{
+            (): void;
+            new (): never,
+            args: IArguments,
+
+            settings: BGE.Settings,
+            FS:{
+                (): BGE.require,
+                _files: {
+                    [string]: BGE["FS"]["_files"] | ({require: BGE.require, module: object})=> any
+                }
+            }
+        }} BGE
+    **//**
+        @typedef {{
+            compile: string[],
+            engine: {
+                name: string,
+                scope: any
+            },
+            debug: {
+                enabled: boolean,
+                verbose: boolean
+            }
+        }} BGE.Settings
+    **//**
+        @typedef {{
+            (id: string): any
+            resolve(id: string): (any) => any;
+            load(id: string): any;
+            esm(exports: any, def: any): any;
+            cjs(module: any, value: any): any;
+            readonly cache: Map<any, any>;
+        }} BGE.require
+    **/
+};
+
+/**
+    - Start: INIT with settings, (describe entire loader if needs to)
+    - Multi Step Initilisation (call from certain places, needed so it works correctly)
+
+    - BGE completely file bootstrapped
+        - multiple diff file types
+        - all share 1 shared argument object, so other tools can edit what args BGE gets
+**/
+
+
+/**
+    @template returnType
+    @type {(callback: ()=>returnType) => returnType}
+**/
 /* @__NO_SIDE_EFFECTS__ */
 function Pure(fn) {
     return fn()
 }
 
-let BGE = function(opts){
-    BGE.opts = opts
-
-    let require = BGE.FS()
-
-    require("BGE/setup/index");
-
-    require("index")
-
-    console.log("DONE")
+/**
+    @template T
+    @type {(item: T) => T}
+**/
+function unknown(e){
+    return new Proxy(e,{})
 }
 
-BGE.FS=()=>{
-    let files = BGE.FS._files
-    let cache = new Map();
+/** @type {BGE} **/
+let BGE = function(...args){
+    let [mode] = args
 
-    function resolve(id = "", base = []) {
-        let parts = id.split("/");
-        let path = parts[0] === "." || parts[0] === ".."
-            ? [...base]
-            : [];
+    BGE.args = args
 
-        for (let part of parts) {
-            if (!part || part === ".") continue;
+    console.log(`[BOOT]`, mode)
 
-            if (part === "..") {
-                path.pop();
-                continue;
-            }
+    return BGE.require(`BGE/${mode}/index`)
+}
 
-            path.push(part);
-        }
+BGE.files = {
+    "BGE":{
+        "index"(){
+            BGE.options = {}
+            BGE.settings = {}
 
-        let current = files;
+            let factory=()=>{
+                let files = BGE.files
+                let cache = new Map();
 
-        for (let part of path) {
-            current = current?.[part];
+                function resolve(id = "", base = []) {
+                    let parts = id.split("/");
+                    let path = parts[0] === "." || parts[0] === ".."
+                        ? [...base]
+                        : [];
 
-            if (current === undefined) {
-                throw new Error(`Cannot find module '${id}'`);
-            }
-        }
+                    for (let part of parts) {
+                        if (!part || part === ".") continue;
 
-        if (typeof current !== "function") {
-            throw new Error(`'${id}' is not a module`);
-        }
+                        if (part === "..") {
+                            path.pop();
+                            continue;
+                        }
 
-        return {
-            factory: current,
-            directory: path.slice(0, -1)
-        };
-    }
+                        path.push(part);
+                    }
 
-    function pack(factory, require) {
-        let module = {
-            id: factory.name,
-            exports: {},
-            loaded: false,
-            evaluating: false,
-            require
-        };
+                    let current = files;
 
-        return module
-    }
+                    for (let part of path) {
+                        current = current?.[part];
 
-    function init(factory, require) {
-        let module = cache.get(factory);
+                        if (current === undefined) {
+                            throw new Error(`Cannot find module '${id}'`);
+                        }
+                    }
 
-        if (!module) {
-            module = pack(factory, require);
-            cache.set(factory, module);
-        }
+                    if (typeof current !== "function") {
+                        throw new Error(`'${id}' is not a module`);
+                    }
 
-        return module;
-    }
+                    return {
+                        factory: current,
+                        directory: path.slice(0, -1)
+                    };
+                }
 
-    function exec(factory, require) {
-        let module = init(factory, require);
+                function pack(factory, require) {
+                    let module = {
+                        id: factory.name,
+                        exports: {},
+                        loaded: false,
+                        evaluating: false,
+                        require
+                    };
 
-        if (module.loaded || module.evaluating) {
-            return module.exports;
-        }
+                    return module
+                }
 
-        module.evaluating = true;
+                function init(factory, require) {
+                    let module = cache.get(factory);
 
-        try {
-            let result = factory({
-                module,
-                get exports() {
+                    if (!module) {
+                        module = pack(factory, require);
+                        cache.set(factory, module);
+                    }
+
+                    return module;
+                }
+
+                function isGenerator(factory) {
+                    return Object.prototype.toString.call(factory) === "[object GeneratorFunction]";
+                }
+
+                function* exec(factory, require) {
+                    let module = init(factory, require);
+
+                    if (module.loaded || module.evaluating) {
+                        return module.exports;
+                    }
+
+                    module.evaluating = true;
+
+                    try {
+                        let result = factory({
+                            module,
+                            exports: module.exports,
+                            require: module.require
+                        });
+
+                        if (isGenerator(factory)) {
+                            result = yield* result;
+                        }
+
+                        if (result !== undefined) {
+                            module.exports = result;
+                        }
+
+                        module.loaded = true;
+                    } catch (error) {
+                        cache.delete(factory);
+                        throw error;
+                    } finally {
+                        module.evaluating = false;
+                    }
+
                     return module.exports;
-                },
-                require: module.require
-            });
+                }
 
-            if (result !== undefined) {
-                module.exports = result;
-            }
+                function create(base = []) {
+                    return Object.assign(function (id) {
+                        let { factory, directory } = resolve(id, base);
+                        let local = exec(factory, create(directory));
 
-            module.loaded = true;
-        } catch (error) {
-            cache.delete(factory);
-            throw error;
-        } finally {
-            module.evaluating = false;
-        }
+                        return isGenerator(factory)
+                            ? local 
+                            : local.next().value
+                    }, {
+                        resolve(id) {
+                            return resolve(id, base).factory;
+                        },
 
-        return module.exports;
-    }
+                        load(id) {
+                            let { factory, directory } = resolve(id, base);
 
-    function create(base = []) {
-        return Object.assign(function (id) {
-            let { factory, directory } = resolve(id, base);
+                            return init(factory, create(directory));
+                        },
 
-            return exec(factory, create(directory));
-        }, {
-            resolve(id) {
-                return resolve(id, base).factory;
-            },
+                        esm(exports, def) {
+                            for (let key of Reflect.ownKeys(def)) {
+                                Object.defineProperty(exports, key, {
+                                    enumerable: true,
+                                    get: () => def[key]
+                                });
+                            }
 
-            load(id) {
-                let { factory, directory } = resolve(id, base);
+                            return exports;
+                        },
 
-                return init(factory, create(directory));
-            },
+                        cjs(module, value) {
+                            module.exports = value;
+                            return value;
+                        },
 
-            esm(exports, def) {
-                for (let key of Reflect.ownKeys(def)) {
-                    Object.defineProperty(exports, key, {
-                        enumerable: true,
-                        get: () => def[key]
+                        get cache() {
+                            return cache;
+                        }
                     });
                 }
 
-                return exports;
-            },
+                let require = create()
 
-            cjs(module, value) {
-                module.exports = value;
-                return value;
-            },
-
-            get cache() {
-                return cache;
+                return require
             }
-        });
-    }
 
-    let require = create()
-
-    return require
-}
-
-BGE.FS._files = {
-    "index"({require}){
-        require("override/index")
-        require("polyfill/index")
-        require("async/index")
-    },
-    "BGE":{
-        "setup":{
+            BGE.require = factory()
+        },
+        "start":{
             "index"({require}){
                 require("./settings")
+                require("./globalthis")
+
+                return (...args)=>BGE(...args)
             },
             "settings"(){
-                let opts = BGE.opts
-                let settings = {}
-
                 ;([
                     {
                         engine: {
-                            name: settings.engine.name = Object.isFrozen(Object)?"ses":"quickjs",
-                            scope: settings.engine.scope,
+                            name: BGE.settings.engine.name = Object.isFrozen(Object)?"ses":"quickjs",
+                            scope: BGE.settings.engine.scope,
                         } = {},
                         debug: {
-                            enabled: settings.debug.enabled = false,
-                            verbose: settings.debug.verbose = false
+                            enabled: BGE.settings.debug.enabled = false,
+                            verbose: BGE.settings.debug.verbose = false
                         } = {}
                     } = {}
                 ] = [
                     {
-                        compile: settings.compile = [],
-                        engine: settings.engine = {},
-                        debug: settings.debug = {}
+                        compile: BGE.settings.compile = [],
+                        engine: BGE.settings.engine = {},
+                        debug: BGE.settings.debug = {}
                     } = {}
-                ] = [opts]);
+                ] = BGE.args);
+            },
+            "globalthis"(){
+                (({Infinity, NaN, undefined, isFinite, isNaN, parseFloat, parseInt, decodeURI, decodeURIComponent, encodeURI, encodeURIComponent, Array, BigInt, Boolean, EvalError, Map, Number, Object, Proxy, RangeError, ReferenceError, Set, String, SyntaxError, TypeError, URIError, WeakMap, WeakSet, Iterator, AggregateError, JSON, Reflect, escape, unescape, Date, Error, RegExp, Symbol, Math, globalThis, Function, module, exports, require, api, console, myId, playerId, thisPos})=>{
+                    let clone = function (root) {
+                        let seen = new WeakMap();
+                    
+                        function copy(obj) {
+                            if (obj === null || !["object", "function"].includes(typeof obj)) {
+                                return obj;
+                            }
+                    
+                            if (seen.has(obj)) return seen.get(obj);
+                    
+                            let type = typeof obj;
+                            let array = Array.isArray(obj);
+                    
+                            let out;
+                    
+                            if (type === "function") {
+                                out = function(...args) {
+                                    if (new.target) {
+                                        let result = Reflect.construct(
+                                            obj,
+                                            args,
+                                            new.target === out ? obj : new.target
+                                        );
+                                    
+                                        if (
+                                            new.target === out &&
+                                            result !== null &&
+                                            (typeof result === "object" || typeof result === "function")
+                                        ) {
+                                            Object.setPrototypeOf(result, out.prototype);
+                                        }
+                                    
+                                        return result;
+                                    }
+                    
+                                    return Reflect.apply(obj, this, args);
+                                };
+                            } else {
+                                out = array ? [] : {};
+                            }
+                    
+                            seen.set(obj, out);
+                    
+                            for (let key of Reflect.ownKeys(obj)) {
+                                let desc = Reflect.getOwnPropertyDescriptor(obj, key);
+                    
+                                if ("value" in desc) {
+                                    desc.value = copy(desc.value);
+                                }
+                    
+                                if (desc.get || desc.set) {
+                                    let getter = desc.get;
+                                    let setter = desc.set;
+                    
+                                    let isWrapped = fn =>
+                                        fn && !Function.prototype.toString.call(fn)
+                                            .includes("[native code]");
+                    
+                                    if (isWrapped(getter) && "originalValue" in getter) {
+                                        desc.value = copy(getter.originalValue);
+                                        delete desc.get;
+                                        delete desc.set;
+                                        desc.writable = true;
+                                    } else {
+                                        if (getter) desc.get = copy(getter);
+                                        if (setter) desc.set = copy(setter);
+                                    }
+                                }
+                    
+                                desc.configurable = true;
+                                if ("writable" in desc) desc.writable = true;
+                    
+                                let current = Reflect.getOwnPropertyDescriptor(out, key);
+                    
+                                if (current && !current.configurable) {
+                                    if ("value" in desc && current.writable) {
+                                        Reflect.defineProperty(out, key, {
+                                            value: desc.value,
+                                            writable: true
+                                        });
+                                    }
+                                    continue;
+                                }
+                    
+                                Reflect.defineProperty(out, key, desc);
+                            }
+                    
+                            Object.setPrototypeOf(
+                                out,
+                                copy(Object.getPrototypeOf(obj))
+                            );
+                    
+                            if (type === "function" && obj.prototype) {
+                                let originalProto = obj.prototype;
+                                let clonedProto = copy(originalProto);
+                    
+                                let current = Reflect.getOwnPropertyDescriptor(out, "prototype");
+                    
+                                if (current && current.writable) {
+                                    Reflect.defineProperty(out, "prototype", {
+                                        value: clonedProto
+                                    });
+                                }
+                    
+                                if (
+                                    clonedProto &&
+                                    (typeof clonedProto === "object" ||
+                                    typeof clonedProto === "function")
+                                ) {
+                                    Reflect.defineProperty(clonedProto, "constructor", {
+                                        value: out,
+                                        writable: true,
+                                        enumerable: false,
+                                        configurable: true
+                                    });
+                                }
+                            }
+                    
+                            return out;
+                        }
+                    
+                        return copy(root);
+                    }
+                
+                    let GLOBAL = ({
+                        "ses":()=>clone(globalThis),
+                        "quickjs":()=>globalThis
+                    })[BGE.settings.engine.name]()
+                    
+                    
+                    let CURR=()=>Object.getPrototypeOf(globalThis)
+                    
+                    let INJECTED = ["console", "Date","api"]
+            
+                    let stack = [GLOBAL];
+            
+                    let resolve = key => {
+                        for (let i = stack.length - 1; i >= 0; i--) {
+                            let scope = stack[i];
+            
+                            if (
+                                key in scope &&
+                                !scope[Symbol.unscopables]?.[key]
+                            ) {
+                                return i;
+                            }
+                        }
+            
+                        return -1;
+                    };
+            
+                    let run = fn => {
+                        let restore = Object.getPrototypeOf(globalThis);
+            
+                        Object.setPrototypeOf(globalThis, GLOBAL);
+            
+                        try {
+                            return fn();
+                        } finally {
+                            Object.setPrototypeOf(globalThis, restore);
+                        }
+                    };
+            
+                    let SCOPE = new Proxy(Object.create(null), {
+                        has(target, key) {
+                            return run(() => resolve(key) !== -1);
+                        },
+            
+                        get(target, key) {
+                            return run(() => {
+                                let index = resolve(key);
+            
+                                if (index === -1) {
+                                    return undefined;
+                                }
+            
+                                let owner = stack[index];
+            
+                                return Reflect.get(owner, key, owner);
+                            });
+                        },
+            
+                        set(target, key, value) {
+                            return run(() => {
+                                let index = resolve(key);
+            
+                                let owner = stack[index === -1 ? 0 : index];
+            
+                                return Reflect.set(owner, key, value, owner);
+                            });
+                        },
+            
+                        deleteProperty(target, key) {
+                            return run(() => {
+                                let index = resolve(key);
+            
+                                if (index === -1) {
+                                    return true;
+                                }
+            
+                                return Reflect.deleteProperty(stack[index], key);
+                            });
+                        }
+                    });
+                    
+                    Reflect.ownKeys(globalThis).map(key=>{
+                        if (INJECTED.includes(key)) {
+                            try{
+                                let store = globalThis[key]
+                                let getT = 0
+                                let setT = 0
+                                Object.defineProperty(globalThis,key,{
+                                    get(){return (getT===(getT=Date.now()))?CURR()[key]:store},
+                                    set(v){(setT===(setT=Date.now()))?CURR()[key]=v:store=v;return true},
+                                    configurable:false,
+                                    enumerable:false
+                                })
+                            }catch{}
+                        }else{
+                            delete globalThis[key]
+                        }
+                    })
+                
+                    Object.setPrototypeOf(globalThis,GLOBAL)
+            
+                    GLOBAL.globalThis = GLOBAL;
 
-                BGE.settings = settings
+                    GLOBAL.WITH = (scope = {}, fn=()=>{}) => {
+                        let restore = GLOBAL.WITH.START(scope)
+
+                        try {
+                            return Reflect.apply(fn, undefined, []);
+                        } finally {
+                            GLOBAL.WITH.END(restore)
+                        }
+                    };
+
+                    GLOBAL.WITH.START=(scope)=>{
+                        let bindingObject = Object(scope);
+                        let restore = Object.getPrototypeOf(globalThis);
+            
+                        stack.push(bindingObject);
+                        Object.setPrototypeOf(globalThis, SCOPE);
+
+                        return restore
+                    }
+
+                    GLOBAL.WITH.END=(restore)=>{
+                        stack.pop();
+                        Object.setPrototypeOf(globalThis, restore);
+                    }
+                })(globalThis);
             }
         },
-        "index"({require}){
-            
+        "end":{
+            "index"({require}){
+                require("./callback")
+            },
+            "callback"({require}){
+                let {Date} = globalThis
+
+                let ALL = globalThis.ALL = (key, args) => {}
+                
+                let boot = require("../boot/index")
+                
+                let store = {}
+                let calls = []
+                let bootTime = Date.now()
+                let reset = false
+
+                let safe=(fn)=>{
+                    try{
+                        return fn()
+                    }catch(e){
+                        console.log("[ERROR]", e.name, e.message)
+                    }
+                }
+
+                let exec=(key,args)=>(store[key].map((cb)=>{safe(()=>cb(...args))}),safe(()=>ALL(key, args)))
+
+                let orig = globalThis.__proto__
+                let handler = {
+                    get(...args){
+                        let [_, key] = args
+                        if(bootTime === Date.now()){
+                            store[key] ??= [];
+
+                            let value =(...args)=>{
+                                if(key === "tick" && !reset && boot?.next().done){
+                                    globalThis.__proto__ = orig
+                                    reset = true
+                                    calls.map(([key,args])=>{
+                                        exec(key,args)
+                                    })
+                                }
+
+                                return reset
+                                    ? exec(key,args)
+                                    : void calls.push([key,args])
+                            }
+
+                            Object.defineProperty(globalThis, key, {
+                                get:value,
+                                set(v){store[key].push(v);return true}
+                            })
+
+                            return value
+                        }else{ 
+                            return Reflect.get(...args)
+                        }
+                    }
+                }
+
+                delete globalThis.tick
+                
+                globalThis.__proto__ = new Proxy(orig, handler)
+            }
+        },
+        "boot":{
+            "index"({require}){
+                return (function*(){yield;
+                    yield* require("async/index")
+                    yield* require("override/index")
+                    yield* require("polyfill/index")
+                    yield* require("bloxd/index")
+                    yield* require("finally/index")
+                })()
+            }
         }
     },
     "async":{
-        "index"({require}){
+        *"index"({require}){yield;
+            yield* require("./scheduler")
+            yield* require("./promise")
+            yield* require("./timing")
+        },
+        *"scheduler"(){yield;
+            /** @type {GeneratorFunction} **/
             globalThis.GeneratorFunction = function*(){}.constructor
+            /** @type {Generator} **/
             globalThis.Generator = function*(){}().constructor
 
             globalThis.TS = new (class TaskScheduler {
+                /** 
+                    @type {Record<
+                        number,
+                        { data: Generator; next: number; prev: number }
+                    >}
+                **/
                 tasks = {
                     0: {
                         data: null,
@@ -209,9 +682,12 @@ BGE.FS._files = {
                         prev: 0 
                     }
                 }
+                /** @type {number} **/
                 cursor = 0
+                /** @type {number} **/
                 nextId = 1
 
+                
                 #run(gen, ...params){
                     if(typeof gen === "function"){gen = gen(...params)}
                     if(gen.constructor !== Generator){gen = function*(A){return A}(gen)}
@@ -254,11 +730,8 @@ BGE.FS._files = {
                     }
                 }
             })
-
-            require("./promise")
-            require("./timing")
         },
-        "promise"(){
+        *"promise"(){yield;
             globalThis.queueMicrotask=(()=>{
                 let tasks = []
                 
@@ -442,7 +915,7 @@ BGE.FS._files = {
                 return fn
             }
         },
-        "timing"(){
+        *"timing"(){yield;
             globalThis.sleep = function (ms) {
                 return (function* () {
                     let start = Date.now()
@@ -472,15 +945,16 @@ BGE.FS._files = {
         }
     },
     "override":{
-        "index"({require}){
-            require("./compile/index")
-            require("./globalthis")
+        *"index"({require}){yield;
+            yield* require("./compile/index")
         },
         "compile":{
-            "index"({require}){
-                require(`./${BGE.settings.name}`)
+            *"index"({require}){yield;
+                yield* require("./fs")
+                yield* require("./esbuild")
+                yield* require(`./${BGE.settings.engine.name}`)
             },
-            "esbuild"(){
+            *"esbuild"(){yield;
                 globalThis.ESBUILD=Object.assign(
                     ()=>{
                         Reflect.ownKeys(ESBUILD)
@@ -857,14 +1331,33 @@ BGE.FS._files = {
                             }
                             return next()
                         }
-                    }
+                    },
+                    (BGE.settings.engine.name === "quickjs"
+                        ? {
+                            __toBinaryNode: unknown(globalThis).Uint8Array.fromBase64 || (base64 => new unknown(globalThis).Uint8Array(Buffer.from(base64, 'base64'))),
+                            __toBinary: unknown(globalThis).Uint8Array.fromBase64 || /* @__PURE__ */ (() => {
+                                var table = new unknown(globalThis).Uint8Array(128)
+                                for (var i = 0; i < 64; i++) table[i < 26 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i
+                                return base64 => {
+                                    var n = base64.length, bytes = new unknown(globalThis).Uint8Array((n - (base64[n - 1] == '=') - (base64[n - 2] == '=')) * 3 / 4 | 0)
+                                    for (var i = 0, j = 0; i < n;) {
+                                        var c0 = table[base64.charCodeAt(i++)], c1 = table[base64.charCodeAt(i++)]
+                                        var c2 = table[base64.charCodeAt(i++)], c3 = table[base64.charCodeAt(i++)]
+                                        bytes[j++] = (c0 << 2) | (c1 >> 4)
+                                        bytes[j++] = (c1 << 4) | (c2 >> 2)
+                                        bytes[j++] = (c2 << 6) | c3
+                                    }
+                                    return bytes
+                                }
+                            })()
+                        }
+                        : {}
+                    )
                 )
 
                 if(BGE.settings.compile.includes("ESBUILD")){ESBUILD()}
             },
-            "ses"({require}){
-                require("./esbuild")
-                
+            *"ses"({require}){yield;
                 globalThis.SES=()=>{
                     Reflect.ownKeys(globalThis)
                         .filter(e=>String(e).match("__ses_"))
@@ -873,277 +1366,48 @@ BGE.FS._files = {
 
                 SES()
             },
-            "quickjs"(){
-                
+            *"quickjs"(){yield;},
+            *"fs"(){yield;
+                let data = {}
+
+                WITH({Object:{prototype:{hasOwnProperty:{call:(f)=>data.file = f}}}},()=>{
+                    globalThis.require("../test.js")
+                })
+
+                data.plugin = globalThis.__bloxdWorldCodePlugins
+
+                ;(data.file ?? {}).__proto__ = (data.plugin ?? {}).__proto__ = null;
+
+                globalThis.fs = {
+                    get files(){return data.file},
+                    get plugins(){return data.plugin},
+                    type(path){
+                        return path.match(/^\@plugins\//) ? "plugin" : "file"
+                    },
+                    read(path){
+                        return data[fs.type(path)][path]
+                    },
+                    write(path, data){
+                        return data[fs.type(path)][path] = data
+                    },
+                    exists(path){
+                        return path in data[fs.type(path)]
+                    }
+                }
             }
         },
-        "globalthis"(){
-            (({Infinity, NaN, undefined, isFinite, isNaN, parseFloat, parseInt, decodeURI, decodeURIComponent, encodeURI, encodeURIComponent, Array, BigInt, Boolean, EvalError, Map, Number, Object, Proxy, RangeError, ReferenceError, Set, String, SyntaxError, TypeError, URIError, WeakMap, WeakSet, Iterator, AggregateError, JSON, Reflect, escape, unescape, Date, Error, RegExp, Symbol, Math, globalThis, Function, module, exports, require, api, console, myId, playerId, thisPos})=>{
-                let clone = function (root) {
-                    let seen = new WeakMap();
-                
-                    function copy(obj) {
-                        if (obj === null || !["object", "function"].includes(typeof obj)) {
-                            return obj;
-                        }
-                
-                        if (seen.has(obj)) return seen.get(obj);
-                
-                        let type = typeof obj;
-                        let array = Array.isArray(obj);
-                
-                        let out;
-                
-                        if (type === "function") {
-                            out = function(...args) {
-                                if (new.target) {
-                                    let result = Reflect.construct(
-                                        obj,
-                                        args,
-                                        new.target === out ? obj : new.target
-                                    );
-                                
-                                    if (
-                                        new.target === out &&
-                                        result !== null &&
-                                        (typeof result === "object" || typeof result === "function")
-                                    ) {
-                                        Object.setPrototypeOf(result, out.prototype);
-                                    }
-                                
-                                    return result;
-                                }
-                
-                                return Reflect.apply(obj, this, args);
-                            };
-                        } else {
-                            out = array ? [] : {};
-                        }
-                
-                        seen.set(obj, out);
-                
-                        for (let key of Reflect.ownKeys(obj)) {
-                            let desc = Reflect.getOwnPropertyDescriptor(obj, key);
-                
-                            if ("value" in desc) {
-                                desc.value = copy(desc.value);
-                            }
-                
-                            if (desc.get || desc.set) {
-                                let getter = desc.get;
-                                let setter = desc.set;
-                
-                                let isWrapped = fn =>
-                                    fn && !Function.prototype.toString.call(fn)
-                                        .includes("[native code]");
-                
-                                if (isWrapped(getter) && "originalValue" in getter) {
-                                    desc.value = copy(getter.originalValue);
-                                    delete desc.get;
-                                    delete desc.set;
-                                    desc.writable = true;
-                                } else {
-                                    if (getter) desc.get = copy(getter);
-                                    if (setter) desc.set = copy(setter);
-                                }
-                            }
-                
-                            desc.configurable = true;
-                            if ("writable" in desc) desc.writable = true;
-                
-                            let current = Reflect.getOwnPropertyDescriptor(out, key);
-                
-                            if (current && !current.configurable) {
-                                if ("value" in desc && current.writable) {
-                                    Reflect.defineProperty(out, key, {
-                                        value: desc.value,
-                                        writable: true
-                                    });
-                                }
-                                continue;
-                            }
-                
-                            Reflect.defineProperty(out, key, desc);
-                        }
-                
-                        Object.setPrototypeOf(
-                            out,
-                            copy(Object.getPrototypeOf(obj))
-                        );
-                
-                        if (type === "function" && obj.prototype) {
-                            let originalProto = obj.prototype;
-                            let clonedProto = copy(originalProto);
-                
-                            let current = Reflect.getOwnPropertyDescriptor(out, "prototype");
-                
-                            if (current && current.writable) {
-                                Reflect.defineProperty(out, "prototype", {
-                                    value: clonedProto
-                                });
-                            }
-                
-                            if (
-                                clonedProto &&
-                                (typeof clonedProto === "object" ||
-                                typeof clonedProto === "function")
-                            ) {
-                                Reflect.defineProperty(clonedProto, "constructor", {
-                                    value: out,
-                                    writable: true,
-                                    enumerable: false,
-                                    configurable: true
-                                });
-                            }
-                        }
-                
-                        return out;
-                    }
-                
-                    return copy(root);
-                }
-            
-                let GLOBAL = ({
-                    "ses":()=>clone(globalThis),
-                    "quickjs":()=>globalThis
-                })[BGE.settings.engine.name]()
-                
-                
-                let CURR=()=>Object.getPrototypeOf(globalThis)
-                
-                let INJECTED = ["console", "Date","api"]
-        
-                let stack = [GLOBAL];
-        
-                let resolve = key => {
-                    for (let i = stack.length - 1; i >= 0; i--) {
-                        let scope = stack[i];
-        
-                        if (
-                            key in scope &&
-                            !scope[Symbol.unscopables]?.[key]
-                        ) {
-                            return i;
-                        }
-                    }
-        
-                    return -1;
-                };
-        
-                let run = fn => {
-                    let restore = Object.getPrototypeOf(globalThis);
-        
-                    Object.setPrototypeOf(globalThis, GLOBAL);
-        
-                    try {
-                        return fn();
-                    } finally {
-                        Object.setPrototypeOf(globalThis, restore);
-                    }
-                };
-        
-                let SCOPE = new Proxy(Object.create(null), {
-                    has(target, key) {
-                        return run(() => resolve(key) !== -1);
-                    },
-        
-                    get(target, key) {
-                        return run(() => {
-                            let index = resolve(key);
-        
-                            if (index === -1) {
-                                return undefined;
-                            }
-        
-                            let owner = stack[index];
-        
-                            return Reflect.get(owner, key, owner);
-                        });
-                    },
-        
-                    set(target, key, value) {
-                        return run(() => {
-                            let index = resolve(key);
-        
-                            let owner = stack[index === -1 ? 0 : index];
-        
-                            return Reflect.set(owner, key, value, owner);
-                        });
-                    },
-        
-                    deleteProperty(target, key) {
-                        return run(() => {
-                            let index = resolve(key);
-        
-                            if (index === -1) {
-                                return true;
-                            }
-        
-                            return Reflect.deleteProperty(stack[index], key);
-                        });
-                    }
-                });
-                
-                Reflect.ownKeys(globalThis).map(key=>{
-                    if (INJECTED.includes(key)) {
-                        try{
-                            let store = globalThis[key]
-                            let getT = 0
-                            let setT = 0
-                            Object.defineProperty(globalThis,key,{
-                                get(){return (getT===(getT=Date.now()))?CURR()[key]:store},
-                                set(v){(setT===(setT=Date.now()))?CURR()[key]=v:store=v;return true},
-                                configurable:false,
-                                enumerable:false
-                            })
-                        }catch{}
-                    }else{
-                        delete globalThis[key]
-                    }
-                })
-            
-                Object.setPrototypeOf(globalThis,GLOBAL)
-        
-                GLOBAL.globalThis = GLOBAL;
-
-                GLOBAL.WITH = (scope = {}, fn=()=>{}) => {
-                    let restore = GLOBAL.WITH.START(scope)
-
-                    try {
-                        return Reflect.apply(fn, undefined, []);
-                    } finally {
-                        GLOBAL.WITH.END(restore)
-                    }
-                };
-
-                GLOBAL.WITH.START=(scope)=>{
-                    let bindingObject = Object(scope);
-                    let restore = Object.getPrototypeOf(globalThis);
-        
-                    stack.push(bindingObject);
-                    Object.setPrototypeOf(globalThis, SCOPE);
-
-                    return restore
-                }
-
-                GLOBAL.WITH.END=(restore)=>{
-                    stack.pop();
-                    Object.setPrototypeOf(globalThis, restore);
-                }
-            })(globalThis);
-        }
     },
     "polyfill":{
-        "index"({require}){
-            require("./global/index")
-            require("./syntax/index")
-            require("./extra/index")
+        *"index"({require}){yield;
+            yield* require("./global/index")
+            yield* require("./syntax/index")
+            yield* require("./extra/index")
         },
         "global":{
-            "index"({require}){
-                require("./console")
-                require("./date")
-                require("./function")
+            *"index"({require}){yield;
+                yield* require("./console")
+                yield* require("./date")
+                yield* require("./function")
             },
             "helper"({exports}){
                 exports.def = function(obj, desc){
@@ -1160,7 +1424,7 @@ BGE.FS._files = {
                     )
                 }
             },
-            "console"({require}) {
+            *"console"({require}) {yield;
                 let {def} = require("./helper")
 
                 let counters = {__proto__:null}
@@ -1243,12 +1507,12 @@ BGE.FS._files = {
                     }
                 })
             },
-            "date"({require}) {
+            *"date"({require}) {yield;
                 let {def} = require("./helper")
 
                 def(Date, {})
             },
-            "function"({require}) {
+            *"function"({require}) {yield;
                 let {def} = require("./helper")
 
                 def(Function, {
@@ -1270,10 +1534,12 @@ BGE.FS._files = {
             },
         },
         "syntax":{
-            "index"({require}){
-                require("./class")
+            *"index"({require}){
+                yield* require("./class")
+                yield* require("./typescript")
+                yield* require("./keyword")
             },
-            "class"(){
+            *"class"(){yield;
                 globalThis.CLASS = (()=>{
                     let S = Symbol("Symbol(CLASS.meta)")
                     let D = Symbol("Symbol(CLASS.def)")
@@ -1346,13 +1612,33 @@ BGE.FS._files = {
                     })
                 })();
             },
+            *"typescript"(){yield;
+                globalThis.ENUM =(props, obj={})=> {
+                    let count = 0
+                    
+                    return Object.entries(props).reduce((prev,[k,v])=>{
+                        v = v === undefined ? count : v
+                        prev[prev[k] = v] = k
+                        if (Number.isFinite(v)) count = v + 1;
+                        return prev
+                    },obj)
+                }
+
+                globalThis.NAMESPACE = (factory, parent={}) => {
+                    factory(parent);
+
+                    return parent;
+                };
+            },
+            *"keyword"(){yield;
+                globalThis.TYPEOF=(e)=>Object.prototype.toString.call(e).slice(8,-1)
+            }
         },
         "extra":{
-            "index"({require}){
-                require("./safeproxy")
-                require("./fs")
+            *"index"({require}){yield;
+                yield* require("./safeproxy")
             },
-            "safeproxy"(){
+            *"safeproxy"(){
                 globalThis.SafeProxy = (T, H) => {
                     let D = function(){}.bind(null);
                     
@@ -1377,37 +1663,59 @@ BGE.FS._files = {
                     
                     return P
                 }
-            },
-            "fs"(){
-                let data = {}
-
-                WITH({Object:{prototype:{hasOwnProperty:{call:(f)=>data.file = f}}}},()=>{
-                    require("./")
-                })
-
-                data.plugin = globalThis.__bloxdWorldCodePlugins
-
-                data.file.__proto__ = data.plugin.__proto__ = null
-
-                globalThis.fs = {
-                    get files(){return data.file},
-                    get plugins(){return data.plugin},
-                    type(path){
-                        return path.match(/^\@plugins\//) ? "plugin" : "file"
-                    },
-                    read(path){
-                        return data[fs.type(path)][path]
-                    },
-                    write(path, data){
-                        return data[fs.type(path)][path] = data
-                    },
-                    exists(path){
-                        return path in data[fs.type(path)]
-                    }
-                }
             }
+        }
+    },
+    "bloxd":{
+        *"index"({require}){yield;
+            yield* require("./types")
+        },
+        *"types"({require}){yield;
+            class Entity {
+                id;
+
+            }
+            class Lifeform extends Entity {
+
+            }
+            class Player extends Lifeform {
+
+            }
+            class Mob extends Lifeform {
+
+            }
+            class Pos {
+
+            }
+            class Block {
+
+            }
+            class Schematic extends Block {
+
+            }
+        },
+    },
+    "finally":{
+        *"index"(){yield;
+            console.log("[BGE LOADED]")
         }
     }
 }
 
-BGE()
+;BGE.files.BGE.index();
+
+exports.BGE=(...args)=>{
+    BGE.args = args
+
+    Object.defineProperty(globalThis, "tick", {
+        get(){
+            BGE("end");
+            return globalThis.tick
+        },
+        set(v){},
+        enumerable:true,
+        configurable:true,
+    })
+
+    return BGE("start")
+}
