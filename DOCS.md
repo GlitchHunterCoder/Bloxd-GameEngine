@@ -1,15 +1,14 @@
 ```mermaid
 ---
 config:
-  treeView-beta:
-    showIcons: true
-    defaultIconPack: material-icon-theme
-    filenameIcons:
-      Dockerfile: docker
-    extensionIcons:
-      .ts: typescript
-      .tsx: react-ts
-      .txt: none
+    treeView:
+        rowIndent: 80
+        lineThickness: 3
+    themeVariables:
+        treeView:
+            labelFontSize: '20px'
+            labelColor: '#FF0000'
+            lineColor: '#00FF00'
 ---
 treeView-beta
     src/
