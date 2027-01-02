@@ -4,6 +4,7 @@ config:
     treeView:
         rowIndent: 80
         lineThickness: 3
+        showIcons: true
     themeVariables:
         treeView:
             labelFontSize: '20px'
