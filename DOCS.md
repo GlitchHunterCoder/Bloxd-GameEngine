@@ -1,9 +1,7 @@
 ```mermaid
 treeView
-├── src/
-│   ├── App.tsx :::highlight icon(logos:react) ## main component
-│   └── index.ts ## entry point
-├── .env ## environment variables
-├── Dockerfile
-└── package.json
+    src/
+        App.tsx :::highlight
+        index.js
+    package.json
 ```
