@@ -1,7 +1,21 @@
 ```mermaid
-treeView-beta
+---
+config:
+  treeView:
+    showIcons: true
+    defaultIconPack: material-icon-theme
+    filenameIcons:
+      Dockerfile: docker
+    extensionIcons:
+      .ts: typescript
+      .tsx: react-ts
+      .txt: none
+---
+treeView
     src/
-        App.tsx :::highlight
-        index.js
-    package.json
+        App.tsx
+        utils.ts
+    Dockerfile
+    notes.txt
+    README.md
 ```
