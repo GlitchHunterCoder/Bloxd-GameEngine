@@ -1,7 +1,7 @@
 ```mermaid
 ---
 config:
-  treeView:
+  treeView-beta:
     showIcons: true
     defaultIconPack: material-icon-theme
     filenameIcons:
@@ -11,7 +11,7 @@ config:
       .tsx: react-ts
       .txt: none
 ---
-treeView
+treeView-beta
     src/
         App.tsx
         utils.ts
